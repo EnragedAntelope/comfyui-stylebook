@@ -807,6 +807,17 @@ _FILM_CINEMA_STYLE_DATA: dict[str, dict] = {
         "preview": "film_cinema#84",
         "blocks": [],
     },
+    "liquid_light_show": {
+        "id": "liquid_light_show",
+        "label": "Liquid Light Show",
+        "category": "film_cinema",
+        "aliases": ["oil wheel projection", "psychedelic light show", "wet show", "overhead projector light show"],
+        "tags": "1960s liquid light show, coloured oils and water swirling between glass plates, huge bubbling blobs of magenta, amber and green projected light flowing across the subject, pulsing translucent colour, everything else falling into darkness",
+        "prose": "Lit by a 1960s liquid light show: coloured oils and water swirling between glass plates and projected as huge, bubbling blobs of magenta, amber and green light flowing across the subject in pulsing translucent colour, everything else falling into darkness.",
+        "negative": "even daylight, neutral colour, sharp static lighting, clean studio",
+        "preview": "film_cinema#85",
+        "blocks": ["color_grade"],
+    },
 }
 
 FILM_CINEMA_STYLES = _FILM_CINEMA_STYLE_DATA

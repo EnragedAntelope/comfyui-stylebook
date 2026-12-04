@@ -90,6 +90,7 @@ class StyleOptionOrderTests(unittest.TestCase):
         self.assertEqual(numeric, [
             "1-Bit Monochrome",
             "3D Matte Painting",
+            "3D Pavement Chalk Art",
             "8-Bit Pixel Art",
             "16-Bit Pixel Art",
             "35mm Slide Mount",

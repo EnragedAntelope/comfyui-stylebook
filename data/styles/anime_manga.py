@@ -664,6 +664,17 @@ ANIME_MANGA_STYLES: dict[str, dict] = {
         "preview": "anime_manga#58",
         "blocks": [],
     },
+    "genga_sketch": {
+        "id": "genga_sketch",
+        "label": "Genga Key Animation Sketch",
+        "category": "anime_manga",
+        "aliases": ["genga", "key animation drawing", "sakuga sketch", "animator's key drawing"],
+        "tags": "genga key animation drawing, graphite on thin animation paper, confident rough construction lines, a clean final line traced over sketchy guides, red and blue pencil marking the shadow areas, unpainted, loose pencil energy",
+        "prose": "Drawn as a genga key animation sketch: graphite on thin animation paper, confident rough construction lines with a clean final line traced over them, red and blue pencil marking out the shadow areas, left unpainted with loose pencil energy.",
+        "negative": "full colour, cel shading, digital painting, finished illustration, ink outlines",
+        "preview": "anime_manga#59",
+        "blocks": [],
+    },
 }
 
 EXPORT_STYLES = ANIME_MANGA_STYLES

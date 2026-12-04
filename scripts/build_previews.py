@@ -243,6 +243,24 @@ STYLE_SUBJECT = {
     "botanical_plate": "a flowering plant specimen with its leaves and a "
                        "cross-sectioned bloom",
     "wildlife_photography": "an alert wild deer standing in low light",
+    # The category's "waist-up" subject rendered these headless (0.21.0).
+    "orotone": "the head and shoulders of a fully clothed person, "
+               "looking straight at the camera",
+    "dye_transfer_print": "the head and shoulders of a fully clothed "
+                          "person, looking straight at the camera",
+    "three_color_separation": "the head and shoulders of a fully clothed "
+                              "person, looking straight at the camera",
+    "disposable_camera": "the head and shoulders of a fully clothed person, "
+                         "looking straight at the camera",
+    "webcam_frame": "the head and shoulders of a fully clothed person, "
+                    "looking straight at the camera",
+    "y2k_digicam": "the head and shoulders of a fully clothed person, "
+                   "looking straight at the camera",
+    "fisheye_lens": "the head and shoulders of a fully clothed person "
+                    "standing close to the camera on a sunny city street",
+    # A projection of the surroundings: a plain studio gives it nothing to curl.
+    "tiny_planet_360": "a fully clothed person standing in an open town "
+                       "square ringed by buildings and trees",
     "fluxus": "a partitioned box of small everyday objects and printed cards",
     "arte_povera": "a heap of burlap and rusted iron and untreated timber",
     "kinetic_art": "a construction of layered metal rods and discs on a plinth",
