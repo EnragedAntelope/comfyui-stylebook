@@ -1,6 +1,6 @@
 # Stylebook
 
-**700+ visual styles for ComfyUI, every one with a rendered preview you can
+**750+ visual styles for ComfyUI, every one with a rendered preview you can
 browse before you commit.**
 
 Stop guessing whether "wet plate collodion" or "risograph" will do what you

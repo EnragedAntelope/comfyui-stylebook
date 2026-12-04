@@ -477,6 +477,9 @@
     "adinkra_stamped": {
       "hash": "c3827e616abc6408"
     },
+    "adire_indigo": {
+      "hash": "01e2a5f72675f6f1"
+    },
     "aerial": {
       "hash": "2633bc91b324ecf8"
     },
@@ -516,6 +519,9 @@
     "ambrotype": {
       "hash": "222b113bf4e51d1e"
     },
+    "amigurumi": {
+      "hash": "00d68304e98c0c2e"
+    },
     "anaglyph_3d": {
       "hash": "10a978debc16b781"
     },
@@ -542,6 +548,9 @@
     },
     "architectural_sketch": {
       "hash": "79dbaf07368c7604"
+    },
+    "arnhem_land_bark_painting": {
+      "hash": "ea649b540ab436d1"
     },
     "art_brut": {
       "hash": "63767391a5009347"
@@ -612,6 +621,9 @@
     "beadwork": {
       "hash": "e1ad1517e7474a53"
     },
+    "benin_bronze_relief": {
+      "hash": "41ca63449f08dcb1"
+    },
     "bergman": {
       "hash": "87da5d66ed62373b"
     },
@@ -653,6 +665,9 @@
     },
     "bobbin_lace": {
       "hash": "63a828a6399ebb7a"
+    },
+    "bogolan_mud_cloth": {
+      "hash": "a124560a50d05b24"
     },
     "bollywood_poster": {
       "hash": "e245658be90c30b4"
@@ -740,6 +755,9 @@
     },
     "cel_shaded_3d": {
       "hash": "ee1ac73d6eec1e5e"
+    },
+    "celadon_glaze": {
+      "hash": "ef18303e13cd8b29"
     },
     "celtic_art": {
       "hash": "dedfdd98eba00145"
@@ -861,6 +879,9 @@
     "coquille_board": {
       "hash": "2ae9a0fecf7d4b9c"
     },
+    "cordel_woodcut": {
+      "hash": "860712d809ddf4f2"
+    },
     "corporate_memphis": {
       "hash": "a82ad2321ca76380"
     },
@@ -972,6 +993,9 @@
     "displacement_mapping": {
       "hash": "69aa5f06a240bae5"
     },
+    "disposable_camera": {
+      "hash": "18adfb5f3ab18a37"
+    },
     "divisionism": {
       "hash": "c11fb6294edd20ef"
     },
@@ -1004,6 +1028,9 @@
     },
     "dutch_angle": {
       "hash": "f0f50df343f99274"
+    },
+    "dye_transfer_print": {
+      "hash": "45b95ebfa6a66710"
     },
     "edge_painting_gilding": {
       "hash": "c00a11beffe07852"
@@ -1077,6 +1104,9 @@
     "fauvism": {
       "hash": "9a0072cead81623d"
     },
+    "featherwork_mosaic": {
+      "hash": "861430e8b54ce938"
+    },
     "fellini": {
       "hash": "0e36ad89d80708f6"
     },
@@ -1109,6 +1139,9 @@
     },
     "finger_painting": {
       "hash": "35ca3f35b99cf615"
+    },
+    "fisheye_lens": {
+      "hash": "1c3c937b5014c348"
     },
     "flexography_package": {
       "hash": "ecdff7358c1c47f2"
@@ -1188,6 +1221,9 @@
     "generative_ai_image": {
       "hash": "1f1ecd1b70cbf066"
     },
+    "genga_sketch": {
+      "hash": "ebbcc5062ab3382b"
+    },
     "german_expressionism": {
       "hash": "c10efa60b6d2daea"
     },
@@ -1209,6 +1245,9 @@
     "glass_marble": {
       "hash": "02b91abd113d18bb"
     },
+    "glazed_brick_relief": {
+      "hash": "ffd913587f79c14c"
+    },
     "glazing": {
       "hash": "8f9faabf10afd05f"
     },
@@ -1220,6 +1259,9 @@
     },
     "goldsmithing_filigree": {
       "hash": "e31ed1a94335d1ba"
+    },
+    "goldwork_embroidery": {
+      "hash": "215dad7668f74bf6"
     },
     "gond_art": {
       "hash": "19a1393b5c6cf178"
@@ -1293,6 +1335,12 @@
     "hitchcockian": {
       "hash": "b9c8a5f75f772041"
     },
+    "hollywood_glamour_portrait": {
+      "hash": "9df913ab5e4c6b69"
+    },
+    "hologram_projection": {
+      "hash": "a5ffb4d783919f5d"
+    },
     "holographic_sticker": {
       "hash": "4b95b70d0ce4e9e6"
     },
@@ -1334,6 +1382,9 @@
     },
     "industrial_design_sketch": {
       "hash": "47db868ba407526b"
+    },
+    "inflatable_sculpture": {
+      "hash": "1a6e586e152f35e0"
     },
     "infrared": {
       "hash": "0c91196690405f2a"
@@ -1392,11 +1443,20 @@
     "kalighat": {
       "hash": "f8613ed9fa6fe50e"
     },
+    "kamishibai": {
+      "hash": "d9ba8496a53232ab"
+    },
     "kemonomimi_animal_ear": {
       "hash": "99177b1c5f3336c5"
     },
     "kente_cloth": {
       "hash": "65455acd3cd1dccc"
+    },
+    "khokhloma": {
+      "hash": "d619f6b32073322e"
+    },
+    "kilim_flatweave": {
+      "hash": "1f29d05a012ca2c4"
     },
     "kinetic_art": {
       "hash": "3d3b9ff7a4600426"
@@ -1482,6 +1542,9 @@
     "linocut_reduction": {
       "hash": "3c9b90c2b8ff83a6"
     },
+    "liquid_light_show": {
+      "hash": "79243df3520a4942"
+    },
     "lith_print": {
       "hash": "9e387a9f911e520b"
     },
@@ -1502,6 +1565,9 @@
     },
     "low_poly": {
       "hash": "ec5f109daae37862"
+    },
+    "lubok_print": {
+      "hash": "99f8f49f20f1029f"
     },
     "luggage_label": {
       "hash": "f49065353d74d6a0"
@@ -1752,6 +1818,9 @@
     "origami": {
       "hash": "df80a534e5557c14"
     },
+    "orotone": {
+      "hash": "895bc5efbca15ded"
+    },
     "orphism": {
       "hash": "11f8eeb3033653eb"
     },
@@ -1836,6 +1905,12 @@
     "pattachitra": {
       "hash": "8b861ef1beaa579e"
     },
+    "pavement_chalk_3d": {
+      "hash": "93336858c672d505"
+    },
+    "pc98_pixel_art": {
+      "hash": "14660fa035e4764b"
+    },
     "peanuts_schulz": {
       "hash": "f988b73f0c4226a3"
     },
@@ -1853,6 +1928,9 @@
     },
     "persian_miniature": {
       "hash": "285b28e85bb1cb92"
+    },
+    "petrykivka": {
+      "hash": "f0a983c24c519c71"
     },
     "photo_booth_strip": {
       "hash": "9249ec89529d26f4"
@@ -1958,6 +2036,9 @@
     },
     "porcelain_figurine": {
       "hash": "5b98d68cbf7e57a4"
+    },
+    "porcupine_quillwork": {
+      "hash": "2e7becb95ee0c156"
     },
     "portrait": {
       "hash": "550ed2ebc539fda4"
@@ -2118,6 +2199,9 @@
     "schlieren": {
       "hash": "0325e77bdd27d850"
     },
+    "school_yearbook_portrait": {
+      "hash": "42ef763e388b9293"
+    },
     "scientific_illustration": {
       "hash": "4050e97b8eb3be3a"
     },
@@ -2156,6 +2240,9 @@
     },
     "shan_shui": {
       "hash": "bbeb180de455e139"
+    },
+    "shanghai_calendar_poster": {
+      "hash": "05761870c49dab8e"
     },
     "sheet_music_cover": {
       "hash": "af75b37c77f597eb"
@@ -2232,11 +2319,17 @@
     "soft_body_dynamics": {
       "hash": "db1203e9fa40ec88"
     },
+    "soft_sculpture": {
+      "hash": "0c7d52f27e37c6d7"
+    },
     "solarization": {
       "hash": "9bb786918c26fd08"
     },
     "solarpunk": {
       "hash": "ead7ddd2479b09d4"
+    },
+    "son_mai_lacquer": {
+      "hash": "71ce62b70e7c3a95"
     },
     "sosaku_hanga": {
       "hash": "e04e131a1ad1b837"
@@ -2255,6 +2348,9 @@
     },
     "spike_lee": {
       "hash": "1f78b37f8df2b9d0"
+    },
+    "spirograph_drawing": {
+      "hash": "abf675d0cbe024a0"
     },
     "split_geode": {
       "hash": "9921f4b0f876d3d6"
@@ -2346,6 +2442,9 @@
     "talavera_ceramic": {
       "hash": "7d33dbb8b9eafb0b"
     },
+    "tang_sancai": {
+      "hash": "1de466e63580b9a7"
+    },
     "tanjore_painting": {
       "hash": "72386719a767ad23"
     },
@@ -2385,6 +2484,9 @@
     "tenebrism": {
       "hash": "cc9b244c663e26dd"
     },
+    "terracotta_sculpture": {
+      "hash": "670e59ebc6ac1f7a"
+    },
     "terrarium_miniature_garden": {
       "hash": "32a308df0294e9a1"
     },
@@ -2396,6 +2498,9 @@
     },
     "textile_collage": {
       "hash": "e2dc0ba3d3d51b20"
+    },
+    "thai_mural": {
+      "hash": "46537a0229f27530"
     },
     "thangka": {
       "hash": "a683bcba4c9d2815"
@@ -2411,6 +2516,9 @@
     },
     "thermography_raised_print": {
       "hash": "d026d34de7615159"
+    },
+    "three_color_separation": {
+      "hash": "3416b189deba0710"
     },
     "thumbnail_sketch": {
       "hash": "c5dd154c2ffb9ca6"
@@ -2430,6 +2538,9 @@
     "tintype_ferrotype": {
       "hash": "69c77bbf94c6fd76"
     },
+    "tiny_planet_360": {
+      "hash": "f380224ec452cea8"
+    },
     "toile_de_jouy": {
       "hash": "74999bd34e3b2480"
     },
@@ -2438,6 +2549,9 @@
     },
     "tonalism": {
       "hash": "b9f3e2e39781e253"
+    },
+    "topiary": {
+      "hash": "5c2629f6ca73b333"
     },
     "topographic_contour": {
       "hash": "fee4f6687386973d"
@@ -2559,6 +2673,9 @@
     "wayang_kulit": {
       "hash": "0ca64dd6dfde77b1"
     },
+    "webcam_frame": {
+      "hash": "908aab05230aa445"
+    },
     "webcomic_infinite_canvas": {
       "hash": "269ccd441ed7ec1a"
     },
@@ -2613,6 +2730,9 @@
     "wpa_poster": {
       "hash": "707059ce8a9f9ae2"
     },
+    "wuxia_manhua": {
+      "hash": "0e2482e2d158b0ba"
+    },
     "wuxia_wire_fu": {
       "hash": "646878c67e5eebda"
     },
@@ -2625,8 +2745,14 @@
     "y2k_chrome": {
       "hash": "7a788865bed58ac2"
     },
+    "y2k_digicam": {
+      "hash": "a3108a92ebf69495"
+    },
     "yaoi_bl_style": {
       "hash": "15e959ff57dd6e16"
+    },
+    "yarn_bombing": {
+      "hash": "b7a495b3382f1e18"
     },
     "yba": {
       "hash": "6f2b4351953885ca"
@@ -2648,6 +2774,9 @@
     },
     "zoetrope_strip": {
       "hash": "62a856dcfce27888"
+    },
+    "zx_attribute_clash": {
+      "hash": "22de52b04af8d7a3"
     }
   },
   "version": 2

@@ -521,6 +521,28 @@ ILLUSTRATION_STYLES: dict[str, dict] = {
         "preview": "illustration#47",
         "blocks": [],
     },
+    "spirograph_drawing": {
+        "id": "spirograph_drawing",
+        "label": "Spirograph Drawing",
+        "category": "illustration",
+        "aliases": ["spirograph", "hypotrochoid drawing", "geometric roulette", "gear drawing"],
+        "tags": "spirograph drawing, the subject built from looping hypotrochoid curves, nested rosettes of fine overlapping ballpoint lines, perfectly regular repeating loops, pen lines in several colours, faint moire where loops cross, glossy ink on smooth white paper, centred composition",
+        "prose": "Drawn with a spirograph: the subject built entirely from looping hypotrochoid curves, nested rosettes of fine overlapping ballpoint lines in several colours, every loop perfectly regular and repeating, a faint moire where the lines cross, on white paper.",
+        "negative": "freehand sketch, shading, painted, photographic, solid fills",
+        "preview": "illustration#48",
+        "blocks": [],
+    },
+    "kamishibai": {
+        "id": "kamishibai",
+        "label": "Kamishibai",
+        "category": "illustration",
+        "aliases": ["kamishibai story card", "paper theatre", "japanese storytelling card"],
+        "tags": "kamishibai story card illustration, 1950s Japanese paper-theatre art, bold painted gouache, clearly drawn figure, thick dark outlines, flat bright colour with soft brushed shading, slightly worn card surface, storybook clarity",
+        "prose": "Painted as a 1950s kamishibai story card: a clearly drawn figure in bold gouache with thick dark outlines, flat bright colour and soft brushed shading, the storybook clarity of Japanese paper theatre on a slightly worn card surface.",
+        "negative": "fine detail, photographic, digital gradient, thin delicate lines, muted palette",
+        "preview": "illustration#49",
+        "blocks": [],
+    },
 }
 
 EXPORT_STYLES = ILLUSTRATION_STYLES

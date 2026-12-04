@@ -306,6 +306,17 @@ COMICS_STYLES: dict[str, dict] = {
         "preview": "comics#28",
         "blocks": [],
     },
+    "wuxia_manhua": {
+        "id": "wuxia_manhua",
+        "label": "Wuxia Manhua",
+        "category": "comics",
+        "aliases": ["chinese manhua", "hong kong martial arts comic", "ink-wash manhua"],
+        "tags": "Hong Kong wuxia manhua comic art, dynamic martial arts poses, fabric and hair streaming with motion, fine brush linework, expressive ink-wash shading, painterly full colour, swirling speed lines, dramatic diagonal composition",
+        "prose": "Drawn as a Hong Kong wuxia manhua: dynamic martial arts poses with fabric and hair streaming with motion, fine brush linework, expressive ink-wash shading under painterly full colour, swirling speed lines and a dramatic diagonal composition.",
+        "negative": "flat cel shading, western superhero style, cute chibi, simple linework, static pose",
+        "preview": "comics#29",
+        "blocks": [],
+    },
 }
 
 EXPORT_STYLES = COMICS_STYLES
