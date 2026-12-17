@@ -33,7 +33,6 @@ js/
   stylebook_data.json     Generated. The corpus, fetched on first picker open.
   stylebook_shared.js     Helpers shared by every frontend module below.
   stylebook_gallery.js    Hand-written frontend. The generator never touches it.
-  stylebook_recreate.js   A working "Fix node (recreate)". See below.
   stylebook_readout.js    "Copy resolved prompt" / "Pin this pick" menu items.
   stylebook_gallery.css   Themed against ComfyUI's CSS custom properties.
   previews/               Sprite atlases plus index.json, served statically.
@@ -161,49 +160,24 @@ The pack is unreleased, so nothing here carries a compatibility shim for
 a shape we tried and discarded. If a saved workflow breaks because an
 option changed, re-pick the widget.
 
-### "Fix node (recreate)", and why we ship our own
+### "Fix node (recreate)" is Manager's
 
-That menu entry is not a ComfyUI feature. ComfyUI-Manager contributes it,
-and on frontend 1.47 its implementation throws partway through:
+That menu entry comes from ComfyUI-Manager. Until 0.21.1 this pack
+replaced it on its own nodes, because Manager's left a duplicate node
+(Comfy-Org/ComfyUI-Manager#3126). That bug is fixed upstream (Manager
+`main` and 4.6), so the pack's copy is gone. Tested on frontend 1.61:
+Manager's recreate leaves one node with every link restored, but resets
+the widgets to their defaults. A Manager older than the fix still leaves
+a duplicate.
 
-```
-TypeError: t.findInputSlot is not a function
-  at LGraphNode.connect
-  at node_info_copy   (node_fixer.js, reconnecting the inputs)
-```
+### Hidden widgets' sockets
 
-Node ids are strings now. Manager calls `src.connect(slot, dest.id,
-name)`, and `connect` only resolves its second argument to a node when
-that argument is a *number*, so a string id sails past the lookup and
-`connect` calls `findInputSlot` on it. The callback creates the
-replacement first and removes the original last, so the exception leaves
-both on the canvas: the original still wired up, the replacement floating
-unconnected on top of it. That is the whole of the reported bug, and it
-is not specific to this pack: it happens to any node with a connected
-input.
-
-`js/stylebook_recreate.js` installs a correct one for Stylebook nodes and
-takes the broken entry out of their menu. Nothing global is patched.
-
-Three rules make a recreate correct, and each is a bug avoided:
-
-1. **Pass the node object to `connect()`, never its id.** Ids are strings.
-2. **Restore widget values by name, never by index.** Recreating a node
-   is what you do *because* the schema changed, so an index-based copy
-   writes every value into the wrong widget from the first added or
-   removed input onward. A value that is no longer valid for a combo is
-   dropped and reported, not forced: writing an invalid value produces a
-   node that fails prompt validation over something the user never chose.
-3. **Reconnect by slot name, never slot number**, for the same reason.
-
-Remove the original *before* reconnecting. An input holds one link, so
-reconnecting first fights the link still attached to the old node.
-
-The menu entry is installed as an own property on the node instance, not
-as another prototype wrapper. Every pack that adds menu entries wraps the
-prototype, and the last wrapper installed runs its additions last; an
-instance property shadows the whole chain, so we always see the finished
-option list regardless of extension load order.
+Frontend 1.61 hit-tests every input socket in order, a widget's included.
+A hidden widget is never laid out, so its socket sits on the node's top
+row, on top of `style_chain`, and takes the drag: a wired `style_chain`
+could not be pulled off. `beforeRegisterNodeDef` in
+`js/stylebook_gallery.js` wraps `getInputPos` so a hidden, unlinked
+widget's socket (`isParkedSocket`) is placed far off the node.
 
 ## Preview pipeline
 
@@ -570,12 +544,11 @@ frontend changes in a browser and measure the DOM.
 - **A control must never move out from under the cursor.** Put a toggle
   above the widgets it swaps, and prefer greying a widget out in place to
   removing it, so the node height does not change as you click.
-- **Recreating a node: pass the node object, map by name.** See below.
 - **A non-serialising widget must actually not serialise.** The gallery
   button still wrote a trailing null into `widgets_values` with only
   `{serialize: false}` in its options, making the saved array one longer
   than the schema. Anything mapping values onto widgets by index drifts
-  by one from there, which is how a recreated node loses its links. Set
+  by one from there. Set
   `widget.serialize = false` on the widget itself as well.
 
 ## The node-face readout and `stylebook.resolved`

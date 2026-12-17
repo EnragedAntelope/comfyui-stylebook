@@ -794,3 +794,42 @@ test("the corpus is fetched, not imported, so ComfyUI does not parse it at app s
       `${name} is back in the eagerly-imported module`);
   }
 });
+
+// --- hidden widgets' sockets never take a drag (frontend 1.61) ------------
+
+test("a hidden, unlinked widget socket is parked off the node; others keep their place", async () => {
+  const gallery = await import("../../js/stylebook_gallery.js");
+  class FakeType {
+    getInputPos(slot) {
+      return [this.pos[0] + 10, this.pos[1] + 10 + slot];
+    }
+  }
+  await getExtension().beforeRegisterNodeDef(FakeType, { name: "StylebookArtist" });
+  const node = makeNode("StylebookArtist");
+  await getExtension().nodeCreated(node);
+  node.pos = [600, 100];
+  assert.equal(isVisible(findWidget(node, "artist")), false, "artist starts hidden in Random");
+  node.inputs = [
+    { name: "artist", widget: { name: "artist" }, link: null },
+    { name: "artist", widget: { name: "artist" }, link: 7 },
+    { name: "mode", widget: { name: "mode" }, link: null },
+    { name: "style_chain", link: 3 },
+  ];
+  assert.equal(gallery.isParkedSocket(node, 0), true);
+  assert.equal(gallery.isParkedSocket(node, 1), false, "a linked one keeps its place");
+  assert.equal(gallery.isParkedSocket(node, 2), false, "a shown widget's socket is untouched");
+  assert.equal(gallery.isParkedSocket(node, 3), false, "a real socket is untouched");
+
+  const parked = FakeType.prototype.getInputPos.call(node, 0);
+  assert.ok(parked[0] < -1000 && parked[1] < -1000, String(parked));
+  assert.deepEqual(FakeType.prototype.getInputPos.call(node, 3), [610, 113]);
+});
+
+test("beforeRegisterNodeDef leaves other packs' node types alone", async () => {
+  class Other {
+    getInputPos() {}
+  }
+  const original = Other.prototype.getInputPos;
+  await getExtension().beforeRegisterNodeDef(Other, { name: "KSampler" });
+  assert.equal(Other.prototype.getInputPos, original);
+});

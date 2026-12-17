@@ -152,9 +152,9 @@ function addMenuItems(node, options) {
 
 /**
  * Wire one node instance to the resolved-event stream and its own
- * right-click menu. Mirrors the exact "own instance property, preserve
- * `inherited`" pattern stylebook_recreate.js already uses for the same
- * hook, so the two compose instead of one clobbering the other.
+ * right-click menu: an own instance property that calls the `inherited`
+ * one first, so other packs' entries (Manager's "Fix node (recreate)")
+ * stay in the menu instead of being clobbered.
  */
 function setupReadoutNode(node) {
   const handler = (event) => {

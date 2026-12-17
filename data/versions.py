@@ -42,6 +42,7 @@ RELEASES: tuple[str, ...] = (
     "0.20.0",
     "0.20.1",
     "0.21.0",
+    "0.21.1",
 )
 
 #: Entry id -> the release it first shipped in.

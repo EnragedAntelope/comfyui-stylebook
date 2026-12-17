@@ -44,8 +44,8 @@ import {
  *      `modifier` dropdown to that axis. The backend ships every axis's
  *      modifiers in the options list so a saved value is never outside
  *      it, and reports a mismatch rather than applying the wrong one.
- *   4. A working "Fix node (recreate)", which lives in its own module,
- *      stylebook_recreate.js.
+ *   4. Hidden widgets' input sockets parked off the node, so they never
+ *      take a drag meant for the wired style_chain (isParkedSocket).
  *
  * Data comes from two generated files. stylebook_data.js holds the few
  * kilobytes a node needs before any dialog exists; stylebook_data.json
@@ -1654,8 +1654,7 @@ function addButton(node, label, onClick) {
     // The options flag alone is not enough on every frontend version: the
     // button still serialised as a trailing null, making widgets_values
     // one longer than the schema. Anything that maps saved values onto
-    // widgets by index then drifts by one, which is how "Fix node
-    // (recreate)" ends up with a node whose links do not line up.
+    // widgets by index then drifts by one.
     if (button) {
       button.serialize = false;
       button.serializeValue = undefined;
@@ -1668,6 +1667,26 @@ function addButton(node, label, onClick) {
     return null;
   }
 }
+
+// --- hidden widgets' sockets ----------------------------------------------
+
+/**
+ * Whether input `slot` is the socket of a hidden, unlinked widget.
+ *
+ * Frontend 1.61 hit-tests every input socket in order, a widget's included,
+ * and a hidden widget is never laid out, so its socket sits on the node's
+ * top row, on top of style_chain, and takes its drag: a wired style_chain
+ * could not be pulled off. A linked one keeps its place so its link draws.
+ */
+export function isParkedSocket(node, slot) {
+  const input = node?.inputs?.[slot];
+  if (!input?.widget || input.link != null) return false;
+  const owner = input._widget ?? node.widgets?.find((w) => w.name === input.widget.name);
+  return Boolean(owner?.hidden);
+}
+
+// Far enough off the node that no pointer reaches it.
+const PARKED_OFFSET = 100000;
 
 // --- registration ---------------------------------------------------------
 
@@ -1715,6 +1734,17 @@ app.registerExtension({
     } catch (error) {
       warn("could not load custom styles from user_styles.json", error);
     }
+  },
+
+  async beforeRegisterNodeDef(nodeType, nodeData) {
+    if (!String(nodeData?.name || "").startsWith("Stylebook")) return;
+    const getInputPos = nodeType.prototype.getInputPos;
+    nodeType.prototype.getInputPos = function (slot) {
+      if (isParkedSocket(this, slot)) {
+        return [this.pos[0] - PARKED_OFFSET, this.pos[1] - PARKED_OFFSET];
+      }
+      return getInputPos?.apply(this, arguments);
+    };
   },
 
   async nodeCreated(node) {
