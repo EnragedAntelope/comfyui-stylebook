@@ -29,6 +29,12 @@ Do not rename legitimate APIs, remove features, or disable scanning merely to
 silence these signatures. Fix actual unsafe behavior if found; otherwise seek
 review. Previous clearance does not guarantee the next release avoids a flag.
 
+0.21.0 went Active on review (`policy-v0.10: reviewed-safe`) while 0.18.0
+through 0.20.1 stayed Flagged. 0.21.1 removes the recreate code and its
+`.connect()` calls: Manager fixed its own "Fix node (recreate)" upstream
+(Comfy-Org/ComfyUI-Manager#3126), so the pack's replacement was no longer
+needed.
+
 Review request: https://github.com/Comfy-Org/registry-backend/issues/296
 
 Since 0.20.1 the package leaves out `ARCHITECTURE.md` and this file (see

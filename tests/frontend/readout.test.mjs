@@ -227,17 +227,16 @@ test("onRemoved unsubscribes: an event after removal no longer reaches this node
   assert.equal(copy.disabled, true, "a removed node must not still be listening");
 });
 
-// --- composes with stylebook_recreate.js's own getExtraMenuOptions wrap ----
+// --- composes with another pack's getExtraMenuOptions (Manager's recreate) ----
 
-test("readout menu items appear alongside stylebook_recreate.js's Fix node entry", async () => {
-  if (!app.__getExtension("stylebook.recreate")) {
-    await import("../../js/stylebook_recreate.js");
-  }
+test("readout menu items appear alongside an inherited Fix node entry", async () => {
   const node = makeNode("StylebookStyle", "9");
-  await app.__getExtension("stylebook.recreate").nodeCreated(node);
+  node.getExtraMenuOptions = (_canvas, options) => {
+    options.push({ content: "Fix node (recreate)" });
+  };
   await app.__getExtension("stylebook.readout").nodeCreated(node);
 
   const options = menuFor(node);
-  assert.ok(find(options, "Fix node (recreate)"), "recreate's menu entry is missing");
+  assert.ok(find(options, "Fix node (recreate)"), "the inherited menu entry is missing");
   assert.ok(find(options, "Copy resolved prompt"), "readout's menu entry is missing");
 });

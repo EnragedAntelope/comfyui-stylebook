@@ -2,10 +2,10 @@ import { app } from "../../scripts/app.js";
 
 /**
  * Frontend helpers shared by every Stylebook extension module
- * (stylebook_gallery.js, stylebook_recreate.js, stylebook_readout.js).
+ * (stylebook_gallery.js, stylebook_readout.js, stylebook_cycle.js).
  *
  * Kept in its own file, not because any one of these is large, but
- * because three modules independently defining the same
+ * because several modules independently defining the same
  * isStylebookNode() and the same by-name widget lookup is exactly how
  * they drift apart -- the class of bug this pack's own test suite exists
  * to catch (see tests/frontend/).
