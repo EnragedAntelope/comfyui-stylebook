@@ -33,7 +33,12 @@ review. Previous clearance does not guarantee the next release avoids a flag.
 through 0.20.1 stayed Flagged. 0.21.1 removes the recreate code and its
 `.connect()` calls: Manager fixed its own "Fix node (recreate)" upstream
 (Comfy-Org/ComfyUI-Manager#3126), so the pack's replacement was no longer
-needed.
+needed. 0.21.1 was still Flagged (2026-12-17) on the other three 0.21.0
+findings, unchanged by file, line and code: the `.comfyignore:25` comment,
+`.bind(this)`, and `os.environ.get`. So removing the recreate did not by
+itself clear the scan. A follow-up on the review request withdrew 0.18.0
+through 0.20.1 and the older SceneWeaver versions, leaving 0.21.1 as the
+only version to review.
 
 Review request: https://github.com/Comfy-Org/registry-backend/issues/296
 
