@@ -43,7 +43,10 @@ nothing to do with your JSON.
 Once loaded, each entry is validated independently. A bad entry is skipped
 with a reason printed to the ComfyUI console (never silently, and never by
 crashing the rest of the pack); every other entry in the file still loads.
-A valid entry whose id matches a built-in **overrides** that built-in.
+A valid entry whose id matches a built-in **overrides** that built-in, and
+the gallery then shows yours in its place. A section that is not an object,
+or a `STYLEBOOK_USER_STYLES` path with no file at it, is reported on the
+console too.
 
 Console output looks like:
 
@@ -91,7 +94,7 @@ its initials instead of a rendered thumbnail.
 
 | Field | Required | Type | Notes |
 |---|---|---|---|
-| `label` | yes | string | Shown in every dropdown and the gallery. Must be unique. |
+| `label` | yes | string | Shown in every dropdown and the gallery. Must be unique. Avoid commas: the Sheet node splits its styles box on them. |
 | `category` | yes | string | One of: `photography`, `illustration`, `comics`, `film_cinema`, `painting`, `art_movements`, `anime_manga`, `three_d_digital`, `print_graphic`, `object_artifact`, `craft_material`, `collage_mixed`. |
 | `tags` | no | string | Comma-separated keyword form. Used when a node's `format` is `tags`. |
 | `prose` | no | string | Sentence form. Used when `format` is `prose`. Ship at least one of `tags`/`prose` or the style renders as nothing. |

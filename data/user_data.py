@@ -63,14 +63,28 @@ def _load_section(section: str, path: Path | None = None) -> dict[str, Any]:
     """Return the ``section`` dict of the user JSON, or {} on any problem."""
     path = path or USER_STYLES_PATH
     if not path.is_file():
+        # Only a path somebody set by hand is worth a line; the default
+        # location is empty on most installs.
+        if section == "styles" and os.environ.get("STYLEBOOK_USER_STYLES"):
+            print(f"[Stylebook] STYLEBOOK_USER_STYLES names a file that does not exist: {path}")
         return {}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        # utf-8-sig: Notepad and PowerShell can write a BOM, which plain
+        # utf-8 hands to json.loads as an invalid first character.
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (ValueError, OSError) as exc:
         print(f"[Stylebook] Ignoring {path.name}: {exc}")
         return {}
-    block = data.get(section) if isinstance(data, dict) else None
-    return block if isinstance(block, dict) else {}
+    block = data.get(section, {}) if isinstance(data, dict) else None
+    if not isinstance(block, dict):
+        print(f"[Stylebook] Ignoring '{section}' in {path.name}: it must be a JSON object keyed by id")
+        return {}
+    return block
+
+
+def _replaced_label(records: dict[str, dict], record_id: str) -> str:
+    """Label of the record *record_id* is about to override, or ""."""
+    return records.get(record_id, {}).get("label", "")
 
 
 def _existing_labels(
@@ -219,6 +233,7 @@ def apply_user_styles(
         # mismatch): omitting it used to raise ``KeyError: 'id'`` deep
         # inside execute(), far from a user_styles.json that looked fine.
         record["id"] = style_id
+        record["replaces"] = _replaced_label(styles, style_id)
         styles[style_id] = record
         USER_ADDED_STYLES.add(style_id)
         added += 1
@@ -254,6 +269,7 @@ def apply_user_artists(
             print(f"[Stylebook] Ignoring artist '{artist_id}' in {path.name}: {reason}")
             rejected += 1
             continue
+        record["replaces"] = _replaced_label(artists, artist_id)
         artists[artist_id] = record
         USER_ADDED_ARTISTS.add(artist_id)
         added += 1
@@ -289,6 +305,7 @@ def apply_user_modifiers(
             print(f"[Stylebook] Ignoring modifier '{mod_id}' in {path.name}: {reason}")
             rejected += 1
             continue
+        record["replaces"] = _replaced_label(modifiers, mod_id)
         modifiers[mod_id] = record
         USER_ADDED_MODIFIERS.add(mod_id)
         added += 1

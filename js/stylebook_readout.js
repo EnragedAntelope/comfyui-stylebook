@@ -133,8 +133,9 @@ function addMenuItems(node, options) {
   if (!pin) return;
 
   const value = resolved && resolved[pin.field];
+  const missing = resolved ? "nothing picked here" : "not run yet";
   options.push({
-    content: value ? "Pin this pick" : "Pin this pick (not run yet)",
+    content: value ? "Pin this pick" : `Pin this pick (${missing})`,
     disabled: !value,
     callback: () => {
       if (!value) return;

@@ -24,7 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from data.artists import ARTISTS, get_artist, get_artist_ids  # noqa: E402
-from data.modifiers import MODIFIERS, MODIFIERS_BY_AXIS, get_modifier  # noqa: E402
+from data.modifiers import AXES, MODIFIERS, MODIFIERS_BY_AXIS, get_modifier  # noqa: E402
 from data.styles import CATEGORIES, CATEGORY_LABELS, STYLES, get_style_ids  # noqa: E402
 from stylebook_nodes import schema_options as opt  # noqa: E402
 from stylebook_nodes.stylebook_artist import add_artist  # noqa: E402
@@ -32,14 +32,14 @@ from stylebook_nodes.stylebook_blend import blend_styles, build_blend_chain  # n
 from stylebook_nodes.stylebook_core import (  # noqa: E402
     ARTIST_MAX, EMPTY_CHAIN, build_artist_clause, cycle_style_id, dump_chain,
     filter_modifiers,
-    filter_pool, get_blocked_axes, merge_chain, parse_chain, random_style_id,
+    filter_pool, get_blocked_axes, parse_chain, random_style_id,
     readout_detail, render_negative, render_prompt, render_style_prose,
     render_style_tags, resolve_meta, resolved_summary, sheet_style_ids,
     stable_choice, stable_sample,
 )
 from stylebook_nodes.stylebook_modifier import apply_modifier  # noqa: E402
 from stylebook_nodes.stylebook_sheet import (  # noqa: E402
-    build_sheet, parse_style_list,
+    build_sheet, parse_style_list, resolve_style_list,
 )
 from stylebook_nodes.stylebook_style import build_style_chain  # noqa: E402
 from tests.validate_data import (  # noqa: E402
@@ -495,24 +495,6 @@ class ParseChainTests(unittest.TestCase):
         self.assertEqual(again["style"]["id"], "t")
 
 
-class MergeChainTests(unittest.TestCase):
-    def test_downstream_wins_and_lists_concatenate(self):
-        up = json.loads('{"_meta":{"format":"tags"},"style":{"id":"a"},'
-                        '"modifiers":[{"axis":"lighting"}],"artists":[{"label":"A"}]}')
-        down = json.loads('{"_meta":{"format":"prose"},"style":{"id":"b"},'
-                          '"modifiers":[{"axis":"era"}],"artists":[{"label":"B"}]}')
-        merged = merge_chain(up, down)
-        self.assertEqual(merged["_meta"]["format"], "prose")
-        self.assertEqual(merged["style"]["id"], "b")
-        self.assertEqual(len(merged["modifiers"]), 2)
-        self.assertEqual([a["label"] for a in merged["artists"]], ["A", "B"])
-
-    def test_upstream_style_survives_null_downstream(self):
-        up = json.loads('{"_meta":{},"style":{"id":"a"},"modifiers":[],"artists":[]}')
-        down = json.loads(EMPTY_CHAIN)
-        self.assertEqual(merge_chain(up, down)["style"]["id"], "a")
-
-
 class StrengthTests(unittest.TestCase):
     """Strength must work for every style, not only the few that ship
     an ``emphasis`` or ``strength_tail`` field."""
@@ -562,12 +544,20 @@ class StrengthTests(unittest.TestCase):
         self.assertEqual(same_subtle, [], "subtle did nothing for these")
 
     def test_every_shipped_style_changes_under_strength_in_prose(self):
-        same = [
-            sid for sid, rec in STYLES.items()
-            if self._rendered(rec, "subtle", "prose")
-            == self._rendered(rec, "normal", "prose")
-        ]
-        self.assertEqual(same, [])
+        """Regression: "strong" was checked for tags only, and in prose - the
+        default format - it did nothing for any style without strength_tail."""
+        for strength in ("subtle", "strong"):
+            same = [
+                sid for sid, rec in STYLES.items()
+                if self._rendered(rec, strength, "prose")
+                == self._rendered(rec, "normal", "prose")
+            ]
+            self.assertEqual(same, [], strength)
+
+    def test_strong_adds_nothing_to_a_chain_without_a_style(self):
+        chain = parse_chain("")
+        meta = dict(PROSE_META, strength="strong")
+        self.assertEqual(render_prompt(chain, meta, "a cat"), "a cat")
 
 
 class TagFilterTests(unittest.TestCase):
@@ -1135,14 +1125,14 @@ class ArtistNodeTests(unittest.TestCase):
         """Regression: the cap used to drop the fifth artist, so the
         effective maximum was four, not the five it advertised."""
         chain_json = ""
-        labels = sorted(a["label"] for a in ARTISTS.values())[:opt.ARTIST_MAX]
+        labels = sorted(a["label"] for a in ARTISTS.values())[:ARTIST_MAX]
         for label in labels:
             chain, warnings = pick_artist(chain_json, label)
             chain_json = dump_chain(chain)
-        self.assertEqual(len(chain["artists"]), opt.ARTIST_MAX)
+        self.assertEqual(len(chain["artists"]), ARTIST_MAX)
 
         overflow, warnings = pick_artist(chain_json, "Claude Monet")
-        self.assertEqual(len(overflow["artists"]), opt.ARTIST_MAX)
+        self.assertEqual(len(overflow["artists"]), ARTIST_MAX)
         self.assertTrue(any("maximum" in w for w in warnings))
 
     def test_the_same_artist_is_not_added_twice(self):
@@ -1294,6 +1284,17 @@ class BlendTests(unittest.TestCase):
         self.assertEqual([a["label"] for a in out["artists"]],
                          [f"P{i}" for i in range(ARTIST_MAX)])
         self.assertEqual(sum("maximum" in w for w in warnings), 1)
+
+    def test_b_subject_and_settings_fill_what_a_leaves_unset(self):
+        """Regression: with only B wired, its subject and format were lost."""
+        b = dump_chain({"_meta": {"user_prompt": "a cat", "format": "tags"},
+                        "style": self.B, "modifiers": [], "artists": []})
+        self.assertEqual(build_blend_chain("", b, 0.5)[0]["_meta"],
+                         {"user_prompt": "a cat", "format": "tags"})
+        a = dump_chain({"_meta": {"user_prompt": "a dog"},
+                        "style": self.A, "modifiers": [], "artists": []})
+        self.assertEqual(build_blend_chain(a, b, 0.5)[0]["_meta"],
+                         {"user_prompt": "a dog", "format": "tags"})
 
     def test_b_artists_and_modifiers_survive_a_missing_style(self):
         """Regression: a styleless side used to short-circuit past the merge."""
@@ -1530,6 +1531,10 @@ class SheetStyleListTests(unittest.TestCase):
             ["Cyanotype", "Risograph"],
         )
 
+    def test_a_label_and_its_alias_are_one_entry(self):
+        ids, warnings = resolve_style_list(["Ukiyo-e", "Woodblock Print"])
+        self.assertEqual((ids, warnings), (["woodblock_print"], []))
+
     def test_drops_blanks_and_duplicates_without_reordering(self):
         self.assertEqual(
             parse_style_list("Risograph\n\nCyanotype\nrisograph\n  \n"),
@@ -1676,7 +1681,8 @@ class SchemaOptionTests(unittest.TestCase):
 
     def test_per_axis_modifier_lists_are_subsets_of_the_full_list(self):
         full = set(opt.modifier_options())
-        for axis, values in opt.modifier_options_by_axis().items():
+        for axis in AXES:
+            values = opt.modifier_options(axis)
             self.assertTrue(set(values) <= full, f"axis '{axis}' has strays")
             for label in values[1:]:
                 self.assertEqual(get_modifier(label, axis)["axis"], axis)

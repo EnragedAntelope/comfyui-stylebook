@@ -19,6 +19,8 @@ def _entry(record_id: str, records: dict, detail_fields: tuple[str, ...],
     ``scene`` and ``depicts`` off the entry and badges them, and never saw
     either before. ``list_fields`` are the same idea for fields that are
     lists (``aliases``), which need a list default rather than "".
+    ``replaces`` is the label of the built-in an entry overrides, which the
+    gallery's generated corpus still lists and has to leave out.
 
     ``namesake`` is deliberately not passed through: it promises a matching
     artist record exists, which the validator enforces for built-ins and
@@ -62,16 +64,18 @@ def build_user_data_payload(
     return {
         "styles": [
             _entry(sid, styles, ("prose", "tags"), "category",
-                   passthrough_fields=("scene", "depicts"),
+                   passthrough_fields=("scene", "depicts", "replaces"),
                    list_fields=("aliases",))
             for sid in sorted(added_styles)
         ],
         "artists": [
-            _entry(aid, artists, ("descriptor",), "category")
+            _entry(aid, artists, ("descriptor",), "category",
+                   passthrough_fields=("replaces",), list_fields=("aliases",))
             for aid in sorted(added_artists)
         ],
         "modifiers": [
-            _entry(mid, modifiers, ("prose", "tags"), "axis")
+            _entry(mid, modifiers, ("prose", "tags"), "axis",
+                   passthrough_fields=("replaces",), list_fields=("aliases",))
             for mid in sorted(added_modifiers)
         ],
     }

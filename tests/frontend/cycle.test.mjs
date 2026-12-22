@@ -43,6 +43,15 @@ test("stylebook.cycle registers and adds an Auto-advance menu toggle on Styleboo
   assert.equal(typeof entry.callback, "function");
 });
 
+test("the menu handler does not return the options it was given", async () => {
+  // LiteGraph concatenates a returned array with `options`, so handing the
+  // same array back drew every entry of the node menu twice.
+  const ext = app.__getExtension("stylebook.cycle");
+  const node = makeNode("StylebookStyle");
+  await ext.nodeCreated(node);
+  assert.equal(node.getExtraMenuOptions({}, []), undefined);
+});
+
 test("the toggle flips the stylebook_auto_advance node property", async () => {
   const ext = app.__getExtension("stylebook.cycle");
   const node = makeNode("StylebookStyle");

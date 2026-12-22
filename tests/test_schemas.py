@@ -173,6 +173,37 @@ class NodeExecuteSmokeTests(unittest.TestCase):
         out = self._run(StylebookSheet, user_prompt="a cat", count=3)
         self.assertEqual(len(self._args(out)[0]), 3)
 
+    def _event(self, node, **kwargs):
+        """What send_resolved_event was told while *node* ran."""
+        from unittest import mock
+        with mock.patch(f"{node.__module__}.send_resolved_event") as send:
+            self._run(node, **kwargs)
+        return send.call_args.kwargs
+
+    def test_pin_only_gets_what_this_node_picked(self):
+        """Regression: a node that added nothing reported the upstream pick,
+        so Pin wrote somebody else's choice into it."""
+        chain = self._args(self._run(
+            StylebookStyle, mode=opt.MODE_PICK, style="Cyanotype"))[2]
+        chain = self._args(self._run(
+            StylebookArtist, style_chain=chain, mode=opt.MODE_PICK,
+            artist="Ansel Adams"))[2]
+        chain = self._args(self._run(
+            StylebookModifier, style_chain=chain, axis="lighting",
+            mode=opt.MODE_PICK, modifier="Golden Hour"))[2]
+        for node, field, label, off, extra in (
+            (StylebookStyle, "style", "Risograph", opt.NONE, {}),
+            (StylebookArtist, "artist", "Saul Leiter", opt.NONE, {}),
+            (StylebookModifier, "modifier", "Rim Lighting", opt.OFF,
+             {"axis": "lighting"}),
+        ):
+            args = {"style_chain": chain, "mode": opt.MODE_PICK, **extra}
+            self.assertEqual(self._event(node, **args, **{field: label})[field], label)
+            self.assertIsNone(self._event(node, **args, **{field: off})[field])
+        repeat = self._event(StylebookArtist, style_chain=chain,
+                             mode=opt.MODE_PICK, artist="Ansel Adams")
+        self.assertIsNone(repeat["artist"], "a refused duplicate is not a pick")
+
     def test_empty_sheet_raises_a_named_error(self):
         # An empty list output crashes the next node with a bare IndexError.
         with self.assertRaisesRegex(ValueError, "no style matches"):

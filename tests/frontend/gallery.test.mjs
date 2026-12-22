@@ -256,6 +256,64 @@ test("Tab wraps at both ends instead of walking onto the canvas behind", async (
   overlay.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 });
 
+test("a focused control keeps its keys, and rebuilding the dialog keeps focus in it", async () => {
+  const node = makeNode("StylebookStyle");
+  await getExtension().nodeCreated(node);
+  findWidget(node, "Open style gallery").callback();
+  await settle();
+  const overlay = document.querySelector(".stylebook-overlay");
+  const press = (target, key, extra = {}) => {
+    const event = new window.KeyboardEvent("keydown", {
+      key, bubbles: true, cancelable: true, ...extra,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+  const focusedTile = () => document.querySelector(".stylebook-tile.focused");
+  const before = findWidget(node, "style").value;
+
+  // The sort list is a native control: arrows step it, not the grid.
+  const sort = overlay.querySelector(".stylebook-sort");
+  const first = focusedTile();
+  assert.equal(press(sort, "ArrowDown").defaultPrevented, false);
+  assert.equal(focusedTile(), first, "the sort list's arrows moved the grid");
+
+  // Enter mid-composition confirms the IME candidate, not a tile.
+  press(overlay.querySelector(".stylebook-search"), "Enter", { isComposing: true });
+  assert.ok(document.querySelector(".stylebook-overlay"), "an IME Enter picked a tile");
+
+  // Enter on a tab opens it, and focus stays on the rebuilt tab.
+  const tab = Array.from(overlay.querySelectorAll(".stylebook-tab"))
+    .find((t) => t.textContent === "Photography");
+  tab.focus();
+  press(tab, "Enter");
+  assert.equal(findWidget(node, "style").value, before, "Enter on a tab picked a tile");
+  assert.equal(document.activeElement.textContent, "Photography");
+  assert.ok(document.activeElement.classList.contains("active"));
+
+  // Arrowing off the tab hands Enter back to the grid.
+  press(document.activeElement, "ArrowRight");
+  assert.equal(document.activeElement.getAttribute("role"), "listbox");
+  const label = focusedTile().querySelector(".stylebook-tile-label").textContent;
+  press(document.activeElement, "Enter");
+  assert.equal(findWidget(node, "style").value, label);
+});
+
+test("toggling a tile in the Sheet picker keeps focus inside the dialog", async () => {
+  const node = makeNode("StylebookSheet");
+  await getExtension().nodeCreated(node);
+  findWidget(node, "Choose styles").callback();
+  await settle();
+  const tile = document.querySelector(".stylebook-tile");
+  tile.focus();
+  tile.click();
+  assert.equal(document.activeElement.getAttribute("role"), "listbox");
+  document.activeElement.dispatchEvent(
+    new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+  );
+  assert.equal(document.querySelector(".stylebook-overlay"), null);
+});
+
 test("Tab in the middle of the dialog is left alone", async () => {
   const node = makeNode("StylebookStyle");
   await getExtension().nodeCreated(node);
@@ -819,6 +877,7 @@ test("a hidden, unlinked widget socket is parked off the node; others keep their
   assert.equal(gallery.isParkedSocket(node, 1), false, "a linked one keeps its place");
   assert.equal(gallery.isParkedSocket(node, 2), false, "a shown widget's socket is untouched");
   assert.equal(gallery.isParkedSocket(node, 3), false, "a real socket is untouched");
+  assert.equal(gallery.isParkedSocket({ ...node, isInputConnected: () => true }, 0), false, "the frontend's own answer wins");
 
   const parked = FakeType.prototype.getInputPos.call(node, 0);
   assert.ok(parked[0] < -1000 && parked[1] < -1000, String(parked));

@@ -123,24 +123,6 @@ def dump_chain(chain: dict[str, Any]) -> str:
     return json.dumps(chain, separators=(",", ":"), ensure_ascii=False)
 
 
-def merge_chain(upstream: dict[str, Any], downstream: dict[str, Any]) -> dict[str, Any]:
-    """Two-level merge, downstream winning on overlap.
-
-    ``modifiers`` and ``artists`` concatenate (upstream first);
-    ``style`` and ``_meta`` shallow-merge with downstream priority.
-    """
-    return {
-        "_meta": {**upstream.get("_meta", {}), **downstream.get("_meta", {})},
-        "style": (
-            downstream.get("style")
-            if downstream.get("style") is not None
-            else upstream.get("style")
-        ),
-        "modifiers": upstream.get("modifiers", []) + downstream.get("modifiers", []),
-        "artists": upstream.get("artists", []) + downstream.get("artists", []),
-    }
-
-
 def resolve_meta(
     chain: dict[str, Any],
     defaults: dict[str, str] | None = None,
@@ -463,17 +445,17 @@ def render_prompt(
     if artist_text:
         parts.append(artist_text)
 
+    # Restate the defining term after joining, so "strong" survives the
+    # deduplication that keeps style, modifier and artist from echoing
+    # each other. Without this, "strong" was identical to "normal" for
+    # every style that ships no hand-written emphasis field.
+    term = defining_term(style_rec) if strength == "strong" else ""
     if fmt == "tags":
         style_text = _join_tags(parts)
-        # Restate the defining term after joining, so "strong" survives the
-        # deduplication that keeps style, modifier and artist from echoing
-        # each other. Without this, "strong" was identical to "normal" for
-        # every style that ships no hand-written emphasis field.
-        term = defining_term(style_rec)
-        if strength == "strong" and style_text and term:
+        if style_text and term:
             style_text = f"{style_text}, {term}"
     else:
-        style_text = _join_prose(parts)
+        style_text = _join_prose([*parts, term] if parts else parts)
     subject = user_prompt.strip()
 
     if template and "{style}" in template and "{prompt}" in template:

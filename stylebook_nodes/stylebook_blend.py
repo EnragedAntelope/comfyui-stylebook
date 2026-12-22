@@ -146,6 +146,10 @@ def build_blend_chain(
     else:
         chain_a["style"] = blend_styles(style_a, style_b, ratio)
 
+    # So would B's subject, format and strength when A does not set them,
+    # which is every case where only B is wired. A still wins where both do.
+    chain_a["_meta"] = {**chain_b["_meta"], **chain_a["_meta"]}
+
     # Artists and modifiers from the B branch would otherwise be lost, and
     # that holds when one side has no style too: an Artist-only chain wired
     # into B used to vanish behind a pass-through.

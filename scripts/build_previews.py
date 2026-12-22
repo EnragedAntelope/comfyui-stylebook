@@ -450,6 +450,35 @@ STYLE_SUBJECT = {
     "sand_animation": "a swirling picture of a bird above rolling hills",
     "direct_on_film_animation": "the head and shoulders of a fully clothed person, looking straight at the camera",
     "neural_style_transfer": "a photograph of a harbour with moored boats",
+    # 0.22.0. Processes that need their own kind of subject: a contact print
+    # needs flat leaves, a three-exposure trick needs something moving, a
+    # stress pattern needs clear plastic, a fish print needs the fish.
+    "lumen_print": "fern fronds and leaves laid flat",
+    "harris_shutter": "waves breaking on a rocky shore under drifting clouds",
+    "photoelastic_stress": "a clear plastic fork, spoon and drinking cup",
+    "gyotaku": "a whole sea bream fish seen from the side",
+    "redscale_film": "the head and shoulders of a fully clothed person, "
+                     "looking straight at the camera",
+    "film_soup": "the head and shoulders of a fully clothed person, "
+                 "looking straight at the camera",
+    "kinescope_recording": "the head and shoulders of a fully clothed "
+                           "person, looking straight at the camera",
+    "telenovela": "the head and shoulders of a fully clothed person, "
+                  "looking straight at the camera",
+    # "A rendered figure" came back with a blank sphere for a head.
+    "flash_web_cartoon": "a grinning cartoon character with big round eyes, "
+                         "standing and waving, full figure",
+    # Traditions the seated or facing figure pulled toward a neighbouring one:
+    # each is shown with a subject its own painters used.
+    "plains_ledger_art": "two horses running side by side, seen from the side",
+    "mongol_zurag": "herders on horseback with grazing horses and camels beside "
+                    "low round white yurts with domed roofs, open grassland",
+    "rinpa_painting": "flowering irises beside a winding stream",
+    "pompeian_wall_painting": "a woman in a long robe carrying a basket of "
+                              "flowers, full figure",
+    "macchiaioli": "a fully clothed person seated in sunlight beside a "
+                   "table holding a vase of flowers, their face lit and "
+                   "clearly visible",
 }
 
 # Applied on top of each style's own negative, never instead of it. The

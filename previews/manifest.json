@@ -549,6 +549,9 @@
     "architectural_sketch": {
       "hash": "79dbaf07368c7604"
     },
+    "argentine_historieta": {
+      "hash": "c5ed41936dc6415a"
+    },
     "arnhem_land_bark_painting": {
       "hash": "ea649b540ab436d1"
     },
@@ -578,6 +581,9 @@
     },
     "assemblage_box": {
       "hash": "9d93a367489fe18f"
+    },
+    "assyrian_relief": {
+      "hash": "dbabc5963bdf09d7"
     },
     "astrophotography": {
       "hash": "024698f34d3e3e16"
@@ -642,6 +648,9 @@
     "blacksmith_forged_metal": {
       "hash": "2f78df682669712b"
     },
+    "blackwork_embroidery": {
+      "hash": "21aec127c3a2e05c"
+    },
     "blaxploitation": {
       "hash": "c840769fe10c20ad"
     },
@@ -686,6 +695,9 @@
     },
     "boudoir": {
       "hash": "d2ae21794e427611"
+    },
+    "british_humour_weekly": {
+      "hash": "e9d9aa52b4418fcc"
     },
     "broadside": {
       "hash": "947e89c4b0037047"
@@ -767,6 +779,9 @@
     },
     "cereal_box": {
       "hash": "a5a91e1b15baab3b"
+    },
+    "cga_graphics": {
+      "hash": "073ffb2951b468c8"
     },
     "chainsaw_man": {
       "hash": "2a03596ecbe59ab0"
@@ -905,6 +920,9 @@
     },
     "crosshatching": {
       "hash": "2d998572bb22ec65"
+    },
+    "cuban_silkscreen_poster": {
+      "hash": "b223ded64958aa2d"
     },
     "cubism": {
       "hash": "3d8294ea72ee8221"
@@ -1065,6 +1083,9 @@
     "encaustic": {
       "hash": "025e0a94ae36398f"
     },
+    "engraved_glass": {
+      "hash": "bfb68e74dcc7b1b8"
+    },
     "etching_intaglio": {
       "hash": "3fd5ae5323703ed8"
     },
@@ -1128,6 +1149,9 @@
     "film_one_sheet": {
       "hash": "17de559eec19c165"
     },
+    "film_soup": {
+      "hash": "bcb27b0bb2200c0d"
+    },
     "film_strip_frame": {
       "hash": "14873d32ef585ac1"
     },
@@ -1142,6 +1166,9 @@
     },
     "fisheye_lens": {
       "hash": "1c3c937b5014c348"
+    },
+    "flash_web_cartoon": {
+      "hash": "4a89500c2ec3eabf"
     },
     "flexography_package": {
       "hash": "ecdff7358c1c47f2"
@@ -1302,8 +1329,14 @@
     "gutai": {
       "hash": "d7064097a3a6339d"
     },
+    "gyotaku": {
+      "hash": "097ebd6ef4585938"
+    },
     "hand_tinted_trick_film": {
       "hash": "f62f47b4c33b5b7e"
+    },
+    "handheld_dot_matrix": {
+      "hash": "be1a0ade59148a25"
     },
     "handheld_shaky_cam": {
       "hash": "3cf8fb9d0f370e09"
@@ -1316,6 +1349,9 @@
     },
     "harlem_renaissance": {
       "hash": "bf3d3b523e85be5c"
+    },
+    "harris_shutter": {
+      "hash": "0fe3bf2203bb4125"
     },
     "hdri_environment_lighting": {
       "hash": "b8934384e19ee9bb"
@@ -1443,8 +1479,14 @@
     "kalighat": {
       "hash": "f8613ed9fa6fe50e"
     },
+    "kamasan_painting": {
+      "hash": "630710900d454174"
+    },
     "kamishibai": {
       "hash": "d9ba8496a53232ab"
+    },
+    "katazome_stencil": {
+      "hash": "fae0e26a5a0542ea"
     },
     "kemonomimi_animal_ear": {
       "hash": "99177b1c5f3336c5"
@@ -1457,6 +1499,9 @@
     },
     "kilim_flatweave": {
       "hash": "1f29d05a012ca2c4"
+    },
+    "kinescope_recording": {
+      "hash": "5aabaeede2b436a5"
     },
     "kinetic_art": {
       "hash": "3d3b9ff7a4600426"
@@ -1518,6 +1563,9 @@
     "letterpress": {
       "hash": "232a6070676de8b1"
     },
+    "lianhuanhua": {
+      "hash": "32d7a8f3e0e22eb7"
+    },
     "light_box_transparency": {
       "hash": "c93933365ddfa14d"
     },
@@ -1572,11 +1620,17 @@
     "luggage_label": {
       "hash": "f49065353d74d6a0"
     },
+    "lumen_print": {
+      "hash": "24f5844d82b493ab"
+    },
     "luminism": {
       "hash": "3fe4a5b1f268f255"
     },
     "luminogram_photogram": {
       "hash": "b2bca721db20c2c3"
+    },
+    "macchiaioli": {
+      "hash": "7719fbad36a18c74"
     },
     "macrame": {
       "hash": "10848400bf06e45b"
@@ -1695,6 +1749,9 @@
     "mola_applique": {
       "hash": "08a9689f92aa3c6f"
     },
+    "mongol_zurag": {
+      "hash": "860b3b86cd481157"
+    },
     "monotype_print": {
       "hash": "c2a3192c83c72b44"
     },
@@ -1763,6 +1820,9 @@
     },
     "nianhua_new_year_print": {
       "hash": "6acc1e9bef333321"
+    },
+    "niello_inlay": {
+      "hash": "aa0e34dcc3661d23"
     },
     "night": {
       "hash": "79a0c3cefec38f42"
@@ -1944,6 +2004,9 @@
     "photocopied_zine": {
       "hash": "93df29ee63875c13"
     },
+    "photoelastic_stress": {
+      "hash": "bd6f4a8619c06fa5"
+    },
     "photogrammetry_scan": {
       "hash": "9c8607635b157c9d"
     },
@@ -1986,6 +2049,9 @@
     "pixel_art": {
       "hash": "01f095da9ed3fec9"
     },
+    "plains_ledger_art": {
+      "hash": "e86150b1ab1a6dcb"
+    },
     "platinum_palladium": {
       "hash": "2ab447ebfa5f3641"
     },
@@ -2019,11 +2085,17 @@
     "polaroid_transfer_emulsion_lift": {
       "hash": "d52d99bf8c10b703"
     },
+    "polish_school_poster": {
+      "hash": "63d20e108818212e"
+    },
     "political_cartoon": {
       "hash": "bfa075aafa405f85"
     },
     "polymer_clay_sculpting": {
       "hash": "c4d7454dfbe1fb7e"
+    },
+    "pompeian_wall_painting": {
+      "hash": "d1b300f816069ccd"
     },
     "pop_art": {
       "hash": "c179d87a69536158"
@@ -2124,6 +2196,9 @@
     "rear_projection": {
       "hash": "8411d80dc054076b"
     },
+    "redscale_film": {
+      "hash": "ce40e0cc8b15477a"
+    },
     "regionalism": {
       "hash": "e77715d708f4b53c"
     },
@@ -2139,6 +2214,9 @@
     "rigid_body_dynamics": {
       "hash": "d08bd28bb1d534d5"
     },
+    "rinpa_painting": {
+      "hash": "675af7748142b09e"
+    },
     "risograph": {
       "hash": "b17acce57ab264d2"
     },
@@ -2147,6 +2225,9 @@
     },
     "romance_comics": {
       "hash": "be4ef57ddc3dfd6e"
+    },
+    "romanesque_fresco": {
+      "hash": "3349b3fcea70bc3f"
     },
     "romanticism": {
       "hash": "acd8d24ca1192e79"
@@ -2228,6 +2309,9 @@
     },
     "seed_packet": {
       "hash": "cee10f34920d3b4d"
+    },
+    "seventies_scifi_bd": {
+      "hash": "bc2ef20f4997f499"
     },
     "sfumato": {
       "hash": "40452fa3adc5db64"
@@ -2400,6 +2484,9 @@
     "studio_packshot": {
       "hash": "50dd88a91795f9d3"
     },
+    "stumpwork_embroidery": {
+      "hash": "46e3d207428b2434"
+    },
     "subsurface_scattering": {
       "hash": "eaaba93ca31919e0"
     },
@@ -2474,6 +2561,9 @@
     },
     "technicolor": {
       "hash": "b1983a9a7c3eb978"
+    },
+    "telenovela": {
+      "hash": "fc8a3322f8944e13"
     },
     "teletext_mosaic": {
       "hash": "124037c3eb187721"
@@ -2574,6 +2664,9 @@
     "type_specimen": {
       "hash": "b8c5e4b05bd583a5"
     },
+    "typewriter_art": {
+      "hash": "3225214ab108511d"
+    },
     "typographic_collage": {
       "hash": "b9e6155a305a0666"
     },
@@ -2606,6 +2699,9 @@
     },
     "vaporwave": {
       "hash": "a670adfa409eb191"
+    },
+    "vector_arcade_display": {
+      "hash": "350f1a86316389b3"
     },
     "vector_flat": {
       "hash": "41d0fa7b7180996b"
@@ -2721,6 +2817,9 @@
     "woodblock_print": {
       "hash": "e482f1ac1635a0ad"
     },
+    "wordless_woodcut_novel": {
+      "hash": "981f5aae3964d816"
+    },
     "woven_label_damask": {
       "hash": "d76fcba330d9aefd"
     },
@@ -2735,6 +2834,9 @@
     },
     "wuxia_wire_fu": {
       "hash": "646878c67e5eebda"
+    },
+    "wycinanki_papercut": {
+      "hash": "51656ca794bf2aef"
     },
     "xerox_art": {
       "hash": "414617349806923c"

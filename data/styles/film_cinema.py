@@ -818,6 +818,28 @@ _FILM_CINEMA_STYLE_DATA: dict[str, dict] = {
         "preview": "film_cinema#85",
         "blocks": ["color_grade"],
     },
+    "kinescope_recording": {
+        "id": "kinescope_recording",
+        "label": "Kinescope Recording",
+        "category": "film_cinema",
+        "aliases": ["telerecording", "early live broadcast", "filmed television"],
+        "tags": "kinescope recording, live broadcast filmed off a curved picture tube, visible horizontal scan lines across the whole frame, soft smeared black and white, blooming highlights edged with dark halos, crushed shadows, low resolution, flat bright studio light, early 1950s",
+        "prose": "A kinescope recording: a live early 1950s broadcast filmed off a curved picture tube, horizontal scan lines visible across the whole frame, soft and smeared in black and white, highlights blooming with dark halos, crushed shadows and flat bright studio light.",
+        "negative": "colour, crisp detail, fine grain, deep focus, cinematic lighting",
+        "preview": "film_cinema#86",
+        "blocks": ["color_grade", "era"],
+    },
+    "telenovela": {
+        "id": "telenovela",
+        "label": "Telenovela",
+        "category": "film_cinema",
+        "aliases": ["soap opera look", "Latin American soap", "multi-camera melodrama"],
+        "tags": "telenovela video still, bright multi-camera studio lighting, glossy saturated colour, dramatic tight framing, soft glamour diffusion, smooth high-frame-rate video clarity, strong light outlining the hair, polished studio set",
+        "prose": "A telenovela video still: bright multi-camera studio lighting, glossy saturated colour, tight dramatic framing softened by glamour diffusion, a strong light outlining the hair, all with the smooth clarity of high-frame-rate video.",
+        "negative": "film grain, muted colour, natural light, handheld framing, deep shadow",
+        "preview": "film_cinema#87",
+        "blocks": [],
+    },
 }
 
 FILM_CINEMA_STYLES = _FILM_CINEMA_STYLE_DATA

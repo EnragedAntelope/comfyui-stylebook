@@ -78,7 +78,9 @@ def resolve_style_list(labels: list[str]) -> tuple[list[str], list[str]]:
                     f"Choose styles button to fill this in from the gallery."
                 )
             continue
-        ids.append(record["id"])
+        # A label and its own alias are two entries but one style.
+        if record["id"] not in ids:
+            ids.append(record["id"])
     return ids, warnings
 
 

@@ -766,6 +766,17 @@ OBJECT_ARTIFACT_STYLES: dict[str, dict] = {
         "preview": "object_artifact#69",
         "blocks": [],
     },
+    "assyrian_relief": {
+        "id": "assyrian_relief",
+        "label": "Assyrian Palace Relief",
+        "category": "object_artifact",
+        "aliases": ["Nineveh relief", "gypsum alabaster relief", "Mesopotamian relief"],
+        "tags": "Assyrian palace relief, shallow carving in pale gypsum alabaster, strict side profile, tightly patterned curls and feathers, crisp incised line, raking light across low relief, weathered stone surface, stately processional layout",
+        "prose": "An Assyrian palace relief: shallow carving in pale gypsum alabaster, forms in strict side profile with curls and feathers reduced to tight crisp pattern, raking light catching the low relief across a weathered stone surface.",
+        "negative": "painted colour, full three-dimensional statue, polished marble gloss, perspective depth, modern finish",
+        "preview": "object_artifact#70",
+        "blocks": [],
+    },
 }
 
 EXPORT_STYLES = OBJECT_ARTIFACT_STYLES

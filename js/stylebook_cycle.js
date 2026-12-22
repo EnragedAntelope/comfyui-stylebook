@@ -75,19 +75,22 @@ function advanceCycle(node, cycleWidget, poolSize) {
 function setupCycleNode(node) {
   const originalMenu = node.getExtraMenuOptions;
   node.getExtraMenuOptions = function (ctx, options) {
-    const result = options || [];
+    // The return value is only ever the inherited handler's: LiteGraph
+    // concatenates it with `options`, so returning `options` itself drew
+    // the whole node menu twice.
+    let result;
     if (typeof originalMenu === "function") {
       // Same guard as stylebook_readout.js: one failing handler must not
       // take this toggle, or the rest of the menu, down with it.
       try {
-        originalMenu.call(node, ctx, result);
+        result = originalMenu.call(node, ctx, options);
       } catch (err) {
         warn(`an upstream menu handler failed: ${err}`);
       }
     }
     if (!hasCycleWidget(node)) return result;
     const on = autoAdvanceOn(node);
-    result.push({
+    options.push({
       content: on ? "Auto-advance cycle: ON" : "Auto-advance cycle: OFF",
       callback: () => {
         if (!node.properties) node.properties = {};
