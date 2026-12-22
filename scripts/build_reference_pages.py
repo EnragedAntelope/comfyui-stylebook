@@ -205,9 +205,12 @@ for (const [value, label] of DATA.groups) {
   groupSel.append(new Option(label, value));
 }
 
+/* Lowercase and accent-free, so "dore" also finds the accented name. */
+const fold = t => t.normalize("NFD").replace(/\\p{M}/gu, "").toLowerCase();
+
 function matches(e, needle) {
   if (!needle) return true;
-  return e.search.toLowerCase().includes(needle);
+  return fold(e.search).includes(needle);
 }
 
 /* Same sprite arithmetic as js/stylebook_gallery.js and the gallery page.
@@ -307,7 +310,7 @@ function entryEl(e) {
 }
 
 function render() {
-  const needle = q.value.trim().toLowerCase();
+  const needle = fold(q.value.trim());
   const group = groupSel.value;
   const visible = DATA.entries.filter(e =>
     (!group || e.group === group) && matches(e, needle));

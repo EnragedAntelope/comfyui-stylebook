@@ -1876,7 +1876,7 @@ class ExampleWorkflowTests(unittest.TestCase):
     worse than no example, and nothing was checking.
     """
 
-    EXAMPLES = sorted((ROOT / "examples").glob("*.json"))
+    EXAMPLES = sorted((ROOT / "example_workflows").glob("*.json"))
 
     # The single source of truth moved to schema_options.WIDGET_ORDER, so
     # that both this test and the JS fixture generator
