@@ -126,13 +126,6 @@ ARTIST_DETAIL_MAP: dict[str, str] = {
 }
 ARTIST_DETAILS: tuple[str, ...] = tuple(ARTIST_DETAIL_MAP)
 
-#: Maximum artists a chain will carry. The cap is inclusive: the fifth
-#: artist is kept, the sixth is refused.
-ARTIST_MAX = 5
-
-#: Chaining more than this many artists muddies every descriptor.
-ARTIST_WARN_THRESHOLD = 3
-
 
 # ---------------------------------------------------------------------------
 # Option builders
@@ -249,11 +242,6 @@ def modifier_options(axis: str | None = None) -> list[str]:
             seen.add(label)
             labels.append(label)
     return [OFF] + labels
-
-
-def modifier_options_by_axis() -> dict[str, list[str]]:
-    """Per-axis modifier labels, for the frontend to narrow the dropdown."""
-    return {axis: modifier_options(axis) for axis in AXES}
 
 
 # ---------------------------------------------------------------------------

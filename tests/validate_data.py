@@ -731,6 +731,8 @@ def depicts_concentration(coll: dict[str, dict]) -> str:
 #: ``_SCENE_EXEMPT``: an exemption without a written reason is how a check
 #: quietly stops meaning anything.
 _NAMESAKE_EXEMPT: dict[str, str] = {
+    "harris_shutter": "named for Robert Harris of Kodak, not the painter "
+                      "Lawren Harris",
     "cctv_still": "'still' is a frame grab, not the painter Clyfford Still",
     "still_life_drawing": "'still' as in still life, not Clyfford Still",
     "model_kit_sprue": "'model' as in a scale model kit, not the "

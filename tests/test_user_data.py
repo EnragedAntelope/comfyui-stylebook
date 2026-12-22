@@ -10,6 +10,9 @@ touch the real pack-root user_styles.json.
 
 from __future__ import annotations
 
+import contextlib
+import copy
+import io
 import json
 import sys
 import tempfile
@@ -188,6 +191,23 @@ class ApplyUserStylesTests(unittest.TestCase):
                 added = apply_user_styles(styles, path=path)
         self.assertEqual(added, 0)
         self.assertEqual(styles, BUILTIN_STYLES)
+
+
+class UserFileReadingTests(unittest.TestCase):
+    def test_a_byte_order_mark_is_accepted(self):
+        styles = copy.deepcopy(BUILTIN_STYLES)
+        with TempUserFile({"styles": {
+            "mine": {"label": "Mine", "category": "photography"},
+        }}) as path, _not_ignoring():
+            path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+            self.assertEqual(apply_user_styles(styles, path), 1)
+
+    def test_a_misshapen_section_is_reported(self):
+        out = io.StringIO()
+        with TempUserFile({"styles": [{"label": "Mine"}]}) as path, _not_ignoring(), \
+                contextlib.redirect_stdout(out):
+            self.assertEqual(apply_user_styles({}, path), 0)
+        self.assertIn("'styles'", out.getvalue())
 
 
 class BlocksAxisTests(unittest.TestCase):
@@ -401,7 +421,7 @@ class BuildUserDataPayloadTests(unittest.TestCase):
         self.assertEqual(payload["styles"], [{
             "id": "my_style", "label": "My Style", "category": "photography",
             "detail": "a hand-written look.",
-            "scene": "", "depicts": "", "aliases": [],
+            "scene": "", "depicts": "", "replaces": "", "aliases": [],
         }])
 
     def test_a_custom_style_passes_scene_depicts_and_aliases_to_the_gallery(self):
@@ -442,17 +462,34 @@ class BuildUserDataPayloadTests(unittest.TestCase):
         )
         self.assertEqual(payload["styles"][0]["aliases"], [])
 
-    def test_artist_and_modifier_entries_keep_the_four_field_shape(self):
+    def test_artist_and_modifier_entries_carry_their_aliases(self):
+        """Regression: documented as extra search terms, never sent."""
         artists = dict(BUILTIN_ARTISTS)
-        artists["mine"] = {"label": "Mine", "category": "photography", "descriptor": "d"}
+        artists["mine"] = {"label": "Mine", "category": "photography",
+                           "descriptor": "d", "aliases": ["nick"]}
         modifiers = dict(BUILTIN_MODIFIERS)
-        modifiers["my_mod"] = {"label": "My Mod", "axis": "lighting", "prose": "p"}
+        modifiers["my_mod"] = {"label": "My Mod", "axis": "lighting",
+                               "prose": "p", "aliases": ["nick"]}
         payload = build_user_data_payload(
             styles=BUILTIN_STYLES, artists=artists, modifiers=modifiers,
             added_styles=set(), added_artists={"mine"}, added_modifiers={"my_mod"},
         )
         for entry in payload["artists"] + payload["modifiers"]:
-            self.assertEqual(sorted(entry), ["category", "detail", "id", "label"])
+            self.assertEqual(entry["aliases"], ["nick"])
+
+    def test_an_override_names_the_label_it_replaces(self):
+        styles = copy.deepcopy(BUILTIN_STYLES)
+        with TempUserFile({"styles": {
+            "cyanotype": {"label": "My Blue", "category": "photography"},
+            "brand_new": {"label": "Brand New", "category": "photography"},
+        }}) as path, _not_ignoring():
+            apply_user_styles(styles, path)
+        payload = build_user_data_payload(
+            styles=styles, artists={}, modifiers={},
+            added_styles={"cyanotype", "brand_new"},
+            added_artists=set(), added_modifiers=set(),
+        )
+        self.assertEqual([e["replaces"] for e in payload["styles"]], ["", "Cyanotype"])
 
     def test_detail_falls_back_to_tags_when_prose_is_absent(self):
         styles = dict(BUILTIN_STYLES)

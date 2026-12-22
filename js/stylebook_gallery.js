@@ -447,13 +447,20 @@ function withHaystack(item) {
   return item;
 }
 
+/** Labels of the built-ins that *entries* override, which no longer resolve. */
+function replacedLabels(entries) {
+  return new Set(entries.map((entry) => entry.replaces).filter(Boolean));
+}
+
 const styleItems = memoiseItems(function buildStyleItems() {
   const items = [];
+  const replaced = replacedLabels(userData.styles);
   const byCategory = (bulk && bulk.STYLE_DATA_BY_CATEGORY) || {};
   for (const category of CATEGORIES) {
     const data = byCategory[category];
     if (!data || !Array.isArray(data.labels)) continue;
     for (let i = 0; i < data.labels.length; i++) {
+      if (replaced.has(data.labels[i])) continue;
       items.push(withHaystack({
         id: data.ids[i],
         label: data.labels[i],
@@ -501,7 +508,9 @@ const artistItems = memoiseItems(function buildArtistItems() {
   const aliases = (bulk && bulk.ARTIST_ALIASES) || [];
   const descriptors = (bulk && bulk.ARTIST_DESCRIPTORS) || [];
   const added = (bulk && bulk.ARTIST_ADDED) || [];
+  const replaced = replacedLabels(userData.artists);
   for (let i = 0; i < labels.length; i++) {
+    if (replaced.has(labels[i])) continue;
     items.push(withHaystack({
       id: labels[i],
       label: labels[i],
@@ -516,7 +525,7 @@ const artistItems = memoiseItems(function buildArtistItems() {
       id: entry.label,
       label: entry.label,
       group: entry.category || "artist",
-      aliases: [],
+      aliases: entry.aliases || [],
       detail: entry.detail || "",
       added: "",
       isCustom: true,
@@ -531,7 +540,9 @@ const artistItems = memoiseItems(function buildArtistItems() {
 // top of the list. schema_options.modifier_options() makes the same call
 // on the backend, and the two have to agree.
 const modifierItems = memoiseItems(function buildModifierItems() {
-  const items = ((bulk && bulk.MODIFIER_RECORDS) || []).map((rec) => withHaystack({
+  const replaced = replacedLabels(userData.modifiers);
+  const builtIns = ((bulk && bulk.MODIFIER_RECORDS) || []).filter((rec) => !replaced.has(rec.label));
+  const items = builtIns.map((rec) => withHaystack({
     // A modifier is addressed by label everywhere in the pack -- the
     // widget stores a label, and beforeSelect writes one -- so `id` is the
     // label here, as it always has been. `previewId` is the record id,
@@ -550,7 +561,7 @@ const modifierItems = memoiseItems(function buildModifierItems() {
       id: entry.label,
       label: entry.label,
       group: entry.category,
-      aliases: [],
+      aliases: entry.aliases || [],
       detail: entry.detail || "",
       added: "",
       isCustom: true,
@@ -831,6 +842,8 @@ class StylebookPicker {
     // Clicks inside must not reach the canvas, which would deselect the node.
     overlay.addEventListener("click", (event) => event.stopPropagation());
     overlay.addEventListener("keydown", (event) => this.onKeyDown(event), true);
+    // Nor may keys: ComfyUI's single-letter shortcuts listen on window.
+    overlay.addEventListener("keydown", (event) => event.stopPropagation());
 
     this.overlay = overlay;
     if (this.tabs) this.renderTabs();
@@ -852,6 +865,8 @@ class StylebookPicker {
   }
 
   onKeyDown(event) {
+    // Enter and Escape belong to the IME while it is composing.
+    if (event.isComposing) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -880,6 +895,13 @@ class StylebookPicker {
       return;
     }
 
+    // A focused control keeps its own keys: the sort list steps through its
+    // options, and Enter on a tab or button presses it.
+    const target = event.target;
+    if (target.closest("select")) return;
+    const onControl = target.closest("button, .stylebook-tab");
+    if (onControl && event.key === "Enter") return;
+
     const columns = this.columnCount();
     const lastIndex = this.visible.length - 1;
     let next = null;
@@ -907,6 +929,9 @@ class StylebookPicker {
     event.stopPropagation();
     this.focusIndex = Math.min(Math.max(next, 0), lastIndex);
     this.highlight();
+    // Arrowing off a control hands focus to the grid, so the next Enter
+    // picks the highlighted entry instead of pressing the control again.
+    if (onControl) this.grid.focus({ preventScroll: true });
   }
 
   /**
@@ -971,6 +996,9 @@ class StylebookPicker {
   }
 
   renderTabs() {
+    // Rebuilding drops the focused tab, and with focus on <body> neither
+    // Escape nor the arrows reach the dialog any more.
+    const hadFocus = this.tabs.contains(document.activeElement);
     this.tabs.replaceChildren();
     for (const group of this.groups()) {
       const button = document.createElement("div");
@@ -995,6 +1023,7 @@ class StylebookPicker {
         this.renderGrid();
       });
       this.tabs.appendChild(button);
+      if (hadFocus && group === this.activeGroup) button.focus({ preventScroll: true });
     }
   }
 
@@ -1038,6 +1067,10 @@ class StylebookPicker {
   renderGrid() {
     if (!this.grid) return;
     if (!bulk) return;  // ensureData() is showing the placeholder
+    // Same as renderTabs(): a clicked tile holds focus and is about to go.
+    if (this.grid.contains(document.activeElement)) {
+      this.grid.focus({ preventScroll: true });
+    }
     this.grid.replaceChildren();
     this._focused = null;
 
@@ -1540,8 +1573,16 @@ function narrowModifierOptions(node, widgets) {
   const labels = MODIFIER_LABELS_BY_AXIS[axis];
   if (!labels || !widgets.modifier || !widgets.modifier.options) return;
 
-  const allowed = [SENTINEL_OFF].concat(labels);
+  const replaced = replacedLabels(userData.modifiers);
+  const allowed = [SENTINEL_OFF].concat(
+    labels.filter((label) => !replaced.has(label)),
+    userData.modifiers.filter((entry) => entry.category === axis).map((entry) => entry.label)
+  );
   widgets.modifier.options.values = allowed;
+  // Until user_styles.json has arrived, a label no axis ships may be a
+  // custom modifier, so leave it. syncOnChange runs this again when it has.
+  const shipped = Object.values(MODIFIER_LABELS_BY_AXIS).flat();
+  if (!userDataVersion && !shipped.includes(widgets.modifier.value)) return;
   // A value left over from another axis would be rejected by the backend
   // with a clear message, but resetting here means the user never has to
   // read that message in the first place.
@@ -1574,8 +1615,9 @@ function syncOnChange(node, names, sync) {
       return widget ? String(widget.value) : "";
     });
     // Serialised rather than concatenated, so ["ab", ""] and ["a", "b"]
-    // can never compare equal.
-    return JSON.stringify(values);
+    // can never compare equal. The version is in there because a late
+    // user_styles.json changes what the modifier dropdown may hold.
+    return JSON.stringify([userDataVersion, ...values]);
   };
 
   const apply = () => {
@@ -1680,7 +1722,9 @@ function addButton(node, label, onClick) {
  */
 export function isParkedSocket(node, slot) {
   const input = node?.inputs?.[slot];
-  if (!input?.widget || input.link != null) return false;
+  if (!input?.widget) return false;
+  // Newer frontends deprecate reading input.link directly.
+  if (node.isInputConnected?.(slot) ?? input.link != null) return false;
   const owner = input._widget ?? node.widgets?.find((w) => w.name === input.widget.name);
   return Boolean(owner?.hidden);
 }

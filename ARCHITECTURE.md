@@ -15,7 +15,7 @@ __init__.py               V3 entrypoint. Registers five nodes, sets WEB_DIRECTOR
 data/
   styles/                 One module per category, each a dict of style records.
   artists.py              Artist records, keyed by id.
-  modifiers.py            Modifier records grouped onto five axes.
+  modifiers.py            Modifier records grouped onto six axes.
   user_data.py            Validates and merges an optional user_styles.json.
 stylebook_nodes/
   stylebook_core.py       The engine. Pure functions, no ComfyUI import.
@@ -324,7 +324,7 @@ rather than reasoning about it — the sibling study in 0.12.0 nearly saw
 twenty records rewritten when the harness was the thing at fault.
 
 There is one extra render, `_baseline`: the same subject and base style
-with **no** modifier at all, packed into each of the three axis atlases.
+with **no** modifier at all, packed into every axis atlas.
 A modifier tile is close to meaningless without the thing it deviates
 from — "warmer than what?" is a fair question — so the public modifier
 reference page shows it once at the head of each tiled axis, and the

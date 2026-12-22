@@ -15,7 +15,7 @@ from __future__ import annotations
 try:
     from ..data.modifiers import AXES, MODIFIERS, MODIFIERS_BY_AXIS, get_modifier
     from . import schema_options as opt
-    from .node_support import report, send_resolved_event, show_readout
+    from .node_support import own_pick, report, send_resolved_event, show_readout
     from .stylebook_core import (
         dump_chain, get_blocked_axes, parse_chain, readout_detail,
         render_negative, render_prompt, resolve_meta, resolved_summary,
@@ -24,7 +24,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.modifiers import AXES, MODIFIERS, MODIFIERS_BY_AXIS, get_modifier
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import report, send_resolved_event, show_readout
+    from stylebook_nodes.node_support import own_pick, report, send_resolved_event, show_readout
     from stylebook_nodes.stylebook_core import (
         dump_chain, get_blocked_axes, parse_chain, readout_detail,
         render_negative, render_prompt, resolve_meta, resolved_summary,
@@ -239,7 +239,7 @@ if _COMFY_AVAILABLE:
             send_resolved_event(
                 cls.hidden.unique_id,
                 prompt,
-                modifier=on_axis["label"] if on_axis else None,
+                modifier=own_pick(on_axis, MODIFIERS),
                 axis=axis,
                 cycle_pool_size=len(MODIFIERS_BY_AXIS.get(axis, [])),
             )

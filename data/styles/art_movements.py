@@ -795,6 +795,17 @@ ART_MOVEMENTS_DATA: dict[str, dict] = {
         "preview": "art_movements#71",
         "blocks": [],
     },
+    "macchiaioli": {
+        "id": "macchiaioli",
+        "label": "Macchiaioli",
+        "category": "art_movements",
+        "aliases": ["Tuscan macchia painting", "Italian patch painting"],
+        "tags": "Macchiaioli painting, broad patches of light and mid-tone set side by side, strong clear Tuscan sunlight, readable features in simple planes, earthy ochre, olive and chalk white, simplified forms, matte brushwork, small oil sketch on wood panel, balanced quiet composition",
+        "prose": "A Macchiaioli painting: form built in matte brushwork from broad patches of light and mid-tone set side by side, features kept readable in simple planes under strong clear Tuscan sunlight, earthy ochre, olive and chalk white in a small, balanced oil sketch on wood panel.",
+        "negative": "fine linear outline, polished academic finish, pastel haze, dramatic night lighting, photographic detail",
+        "preview": "art_movements#72",
+        "blocks": [],
+    },
 }
 
 ART_MOVEMENTS_STYLES = ART_MOVEMENTS_DATA

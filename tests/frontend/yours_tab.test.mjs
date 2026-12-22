@@ -71,6 +71,13 @@ test("a non-ok response is treated the same as no custom data", async () => {
   assert.ok(!tabs.includes("Yours"), "a non-ok response must not populate the Yours tab");
 });
 
+test("before user data arrives, an unknown modifier is kept rather than reset", async () => {
+  const node = makeNode("StylebookModifier");
+  widgetByName(node, "modifier").value = "My Glow";
+  await app.__getExtension("stylebook.gallery").nodeCreated(node);
+  assert.equal(widgetByName(node, "modifier").value, "My Glow");
+});
+
 test("no user data: the picker has no Yours tab", async () => {
   stubFetch(jsonResponse({ styles: [], artists: [], modifiers: [] }));
   await app.__getExtension("stylebook.gallery").setup();
@@ -81,6 +88,51 @@ test("no user data: the picker has no Yours tab", async () => {
 });
 
 // --- from here on, real custom data is loaded and stays loaded ------------
+
+test("a custom modifier stays selected, and is offered on its own axis only", async () => {
+  // Regression: the dropdown was narrowed to the shipped labels, so a custom
+  // modifier was missing from it and a saved one was reset to Off on load.
+  const ext = app.__getExtension("stylebook.gallery");
+  stubFetch(jsonResponse({
+    styles: [], artists: [],
+    modifiers: [{ id: "m", label: "My Glow", category: "lighting", detail: "", aliases: ["nick"] }],
+  }));
+  await ext.setup();
+  const node = makeNode("StylebookModifier");
+  const modifier = widgetByName(node, "modifier");
+  modifier.value = "My Glow";
+  await ext.nodeCreated(node);
+  assert.equal(modifier.value, "My Glow");
+  assert.ok(modifier.options.values.includes("My Glow"));
+
+  const axis = widgetByName(node, "axis");
+  axis.value = "era";
+  axis.callback("era");
+  assert.ok(!modifier.options.values.includes("My Glow"));
+  assert.equal(modifier.value, "Off");
+
+  widgetByName(node, "Open modifier gallery").callback();
+  await settle();
+  const search = document.querySelector(".stylebook-search");
+  search.value = "nick";
+  search.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await settle(150);
+  assert.equal(document.querySelector(".stylebook-row-name").textContent, "My Glow",
+    "a custom modifier's aliases must be searchable");
+});
+
+test("an overridden built-in leaves the gallery along with its old label", async () => {
+  stubFetch(jsonResponse({
+    styles: [{ id: "cyanotype", label: "My Blue", category: "photography", replaces: "Cyanotype" }],
+    artists: [], modifiers: [],
+  }));
+  await app.__getExtension("stylebook.gallery").setup();
+  await openStylePicker();
+  const labels = Array.from(document.querySelectorAll(".stylebook-tile-label > span"))
+    .map((el) => el.textContent);
+  assert.ok(labels.includes("My Blue"));
+  assert.ok(!labels.includes("Cyanotype"), "the replaced label no longer resolves");
+});
 
 test("with custom styles: the picker gains a Yours tab holding exactly the custom entries", async () => {
   stubFetch(jsonResponse({

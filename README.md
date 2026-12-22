@@ -1,6 +1,6 @@
 # Stylebook
 
-**750+ visual styles for ComfyUI, every one with a rendered preview you can
+**800+ visual styles for ComfyUI, every one with a rendered preview you can
 browse before you commit.**
 
 Stop guessing whether "wet plate collodion" or "risograph" will do what you
@@ -29,7 +29,7 @@ process because the subject leads the prompt and the style trails it.
 <br clear="right">
 
 Every style ships four things: a written description, a keyword list, a
-matching negative prompt, and a preview image. 1050+ artists ship a written
+matching negative prompt, and a preview image. 1200+ artists ship a written
 descriptor each, so the look still lands when the name means nothing to
 your model. No dependencies, no downloads, no network calls, no API keys.
 
@@ -73,7 +73,7 @@ entries, and a later release adding styles cannot reshuffle the sheet.
 
 ### Finding what changed
 
-Six hundred tiles is a lot to rescan when a release lands, so the gallery
+The whole gallery is a lot to rescan when a release lands, so the gallery
 knows when each entry arrived. Every picker has a **New in x.y.z** tab
 holding what the latest release to add entries brought in (a fix-only
 release keeps showing the one before it), a **new** ribbon on those tiles,
@@ -93,7 +93,7 @@ an artist it does not have.
 | Node | What it does |
 |---|---|
 | **Style** | The medium. Pick from the gallery, draw a seeded Random from a filtered pool, or Cycle a whole category by index. Exclusive: a second Style node replaces the first. |
-| **Artist** | Layers one artist. Chain up to five; an artist already in the chain is skipped with a warning rather than doubled. Pick, Random or Cycle, same as Style. Search 1050+ artists by name, movement, category, or by what their work actually looks like. |
+| **Artist** | Layers one artist. Chain up to five; an artist already in the chain is skipped with a warning rather than doubled. Pick, Random or Cycle, same as Style. Search 1200+ artists by name, movement, category, or by what their work actually looks like. |
 | **Modifier** | Tilts one axis: lighting, colour grade, era, period dress, finish or mood. 140+ modifiers, every one with a description you can browse *and* a rendered thumbnail beside it, so you can see Bleach Bypass rather than read about it. One per axis. **Era** tilts how the image is rendered — palette, light, surface, finish — and puts nothing new in the frame, so it is safe on any subject; **Period Dress** is the axis that adds the period wardrobe. Pair them, or use Era alone. |
 | **Blend** | Mixes two styles at a ratio that genuinely shifts the balance, not just the endpoints. |
 | **Sheet** | One subject rendered across many styles as a batch. Choose them yourself from the gallery, or leave the list empty and let a seeded draw fill it. |

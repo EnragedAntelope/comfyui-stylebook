@@ -543,6 +543,17 @@ ILLUSTRATION_STYLES: dict[str, dict] = {
         "preview": "illustration#49",
         "blocks": [],
     },
+    "plains_ledger_art": {
+        "id": "plains_ledger_art",
+        "label": "Plains Ledger Art",
+        "category": "illustration",
+        "aliases": ["ledger drawing", "Plains pictorial drawing"],
+        "tags": "Plains ledger drawing, coloured pencil and ink on ruled account-book paper, flat side-view figures, bold outline filled with even strokes, rhythmic repeated shapes, faint ruled lines showing through, open untouched paper, late nineteenth century",
+        "prose": "A Plains ledger drawing: coloured pencil and ink on ruled account-book paper, flat side-view figures in bold outline filled with even strokes, rhythmic repeated shapes set on open untouched paper with the faint ruled lines showing through.",
+        "negative": "perspective depth, realistic shading, oil paint, photographic detail, filled background",
+        "preview": "illustration#50",
+        "blocks": [],
+    },
 }
 
 EXPORT_STYLES = ILLUSTRATION_STYLES

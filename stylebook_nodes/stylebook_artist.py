@@ -14,7 +14,7 @@ from __future__ import annotations
 try:
     from ..data.artists import ARTISTS, get_artist
     from . import schema_options as opt
-    from .node_support import report, send_resolved_event, show_readout
+    from .node_support import own_pick, report, send_resolved_event, show_readout
     from .stylebook_core import (
         ARTIST_MAX, ARTIST_WARN_THRESHOLD, cycle_artist_id, dump_chain,
         filter_artist_pool, parse_chain, random_artist_id, readout_detail,
@@ -23,7 +23,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.artists import ARTISTS, get_artist
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import report, send_resolved_event, show_readout
+    from stylebook_nodes.node_support import own_pick, report, send_resolved_event, show_readout
     from stylebook_nodes.stylebook_core import (
         ARTIST_MAX, ARTIST_WARN_THRESHOLD, cycle_artist_id, dump_chain,
         filter_artist_pool, parse_chain, random_artist_id, readout_detail,
@@ -279,7 +279,7 @@ if _COMFY_AVAILABLE:
             send_resolved_event(
                 cls.hidden.unique_id,
                 prompt,
-                artist=artists[-1]["label"] if artists else None,
+                artist=own_pick(artists[-1], ARTISTS) if artists else None,
                 cycle_pool_size=len(filter_artist_pool(opt.artist_category_id(category), tag_filter)),
             )
             return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain))

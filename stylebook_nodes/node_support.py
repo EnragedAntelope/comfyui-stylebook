@@ -22,6 +22,18 @@ def report(warnings: list[str]) -> None:
         print(f"[Stylebook] {warning}")
 
 
+def own_pick(record: dict | None, records: dict[str, dict]) -> str | None:
+    """The label Pin should write, or None if this node picked nothing.
+
+    What a node adds is the data layer's own record; what it was handed came
+    through chain JSON and is always a copy. Without the distinction, a node
+    set to None, or one that skipped a duplicate, pinned the upstream pick.
+    """
+    if any(record is candidate for candidate in records.values()):
+        return record["label"]
+    return None
+
+
 def show_readout(
     unique_id,
     summary: str,
