@@ -7046,7 +7046,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Giovanni Fattori",
         "category": "fine-art",
         "aliases": ["Macchiaioli", "Italian military painter"],
-        "descriptor": "sun-struck soldiers, oxen and white walls built from flat patches of light and shade on long narrow panels, dry earthy colour and terse drawing",
+        "descriptor": "sun-struck soldiers, oxen and white walls built from flat patches of light and shade, low wide horizons, dry earthy colour and terse drawing",
     },
     "jeanne_mammen": {
         "label": "Jeanne Mammen",
@@ -7106,7 +7106,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Luigi Ghirri",
         "category": "photography",
         "aliases": ["Italian colour photography", "Kodachrome series"],
-        "descriptor": "pale washed colour views of beaches, maps and quiet provincial places, frontal framing, gentle irony and soft hazy daylight",
+        "descriptor": "pale faded colour photographs of beaches, shopfronts and quiet provincial places, frontal framing, gentle irony and soft hazy daylight",
     },
     "mario_giacomelli": {
         "label": "Mario Giacomelli",
@@ -7431,6 +7431,24 @@ ARTISTS: dict[str, dict] = {
         "category": "film",
         "aliases": ["direct animation", "National Film Board"],
         "descriptor": "scratched and painted dancing marks, flickering hand-drawn shapes, multiplied trailing silhouettes and playful abstract rhythm",
+    },
+    "walter_sickert": {
+        "label": "Walter Sickert",
+        "category": "fine-art",
+        "aliases": ["Camden Town interiors", "music hall paintings"],
+        "descriptor": "low-toned London interiors and music halls in murky brown, olive and dull rose, dry paint dragged over a dark ground, figures glimpsed at oblique angles",
+    },
+    "harold_gilman": {
+        "label": "Harold Gilman",
+        "category": "fine-art",
+        "aliases": ["Camden Town Group portraits"],
+        "descriptor": "quiet rooming-house interiors and sitters built from thick interlocking dabs of clear colour, patterned wallpaper in mauve and orange, steady frontal calm",
+    },
+    "amedee_ozenfant": {
+        "label": "Amédée Ozenfant",
+        "category": "fine-art",
+        "aliases": ["Purist still life"],
+        "descriptor": "ordered still lifes of bottles and jugs reduced to smooth fluted profiles, overlapping contours locked together like architecture, chalky muted colour, flat even light",
     },
 }
 

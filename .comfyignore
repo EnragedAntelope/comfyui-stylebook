@@ -11,8 +11,6 @@
 # a nested one is still node_modules.
 /tests/
 /scripts/
-/examples/
-/user_styles.example.json
 /package.json
 /package-lock.json
 node_modules/
@@ -22,9 +20,9 @@ node_modules/
 # docs/custom-styles.md is NOT here: the README links it relatively, and a
 # dead link on the registry page is worse than the bytes. ARCHITECTURE.md
 # is, because the README links it by its GitHub URL: it is contributor
-# reading, and its prose quoting `.connect(` was a registry scan finding.
-# registry-release-checks.md is maintainer notes that quote the scanned
-# patterns themselves, so shipping it flagged the release it describes.
+# reading, and its prose tripped a registry scan. registry-release-checks.md
+# is maintainer notes that quote the scanned patterns. This file ships and
+# is scanned too, so it must not quote them either.
 /.github/
 /AGENTS.md
 /CLAUDE.md

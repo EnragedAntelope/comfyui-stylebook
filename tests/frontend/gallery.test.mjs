@@ -501,6 +501,21 @@ test("the artist reference is alphabetical too", async () => {
   assert.deepEqual(names, names.slice().sort(compare));
 });
 
+test("search ignores accents in both the query and the entry", async () => {
+  const node = makeNode("StylebookArtist");
+  await getExtension().nodeCreated(node);
+  widgetByName(node, "Open artist reference").callback();
+  const search = document.querySelector(".stylebook-search");
+  for (const query of ["Rene Magritte", "RENE\u0301 MAGRITTE"]) {
+    search.value = query;
+    search.dispatchEvent(new window.Event("input", { bubbles: true }));
+    await settle(150);
+    const names = Array.from(document.querySelectorAll(".stylebook-row-name"))
+      .map((el) => el.textContent);
+    assert.deepEqual(names, ["Ren\u00e9 Magritte"], query);
+  }
+});
+
 test("the modifier reference stays in data order, so the era axis reads chronologically", async () => {
   const node = makeNode("StylebookModifier");
   await getExtension().nodeCreated(node);

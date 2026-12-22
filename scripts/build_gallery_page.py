@@ -266,11 +266,12 @@ footer { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--m
 <main><div id="grid"></div></main>
 
 <footer>
-  Previews rendered against <span id="model"></span> at a fixed seed, one subject per
-  category, so tiles are comparable with each other.
+  Previews rendered against <span id="model"></span> at a fixed seed. Most
+  tiles in a category share one subject, so they are comparable with each
+  other; a style that needs its own subject has one.
 </footer>
 
-<dialog id="sheet"><button class="close" type="button">Close</button><div class="sheet"></div></dialog>
+<dialog id="sheet" aria-label="Style details"><button class="close" type="button">Close</button><div class="sheet"></div></dialog>
 
 <script id="data" type="application/json">__PAYLOAD__</script>
 <script>
@@ -332,17 +333,19 @@ function applySprite(el, category, id) {
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
 
+/* Lowercase and accent-free, so "dore" also finds the accented name. */
+const fold = t => t.normalize("NFD").replace(/\\p{M}/gu, "").toLowerCase();
+
 function matches(s, needle) {
   if (!needle) return true;
-  return (s.label + " " + s.id + " " + s.aliases.join(" ") + " " + s.scene +
+  return fold(s.label + " " + s.id + " " + s.aliases.join(" ") + " " + s.scene +
           " " + s.depicts +
           " " + (DATA.categoryLabels[s.category] || "") + " " + s.prose +
-          " " + s.tags)
-         .toLowerCase().includes(needle);
+          " " + s.tags).includes(needle);
 }
 
 function render() {
-  const needle = q.value.trim().toLowerCase();
+  const needle = fold(q.value.trim());
   const cat = catSel.value;
   const inScope = s => !cat || (cat === "__new__" ? isNew(s) : s.category === cat);
   const visible = DATA.styles.filter(s => inScope(s) && matches(s, needle));

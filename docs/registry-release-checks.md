@@ -40,6 +40,13 @@ itself clear the scan. A follow-up on the review request withdrew 0.18.0
 through 0.20.1 and the older SceneWeaver versions, leaving 0.21.1 as the
 only version to review.
 
+0.22.0 was Flagged the same way (2026-12-22): the same three findings, all of
+severity info, with only the `.bind(this)` line number moved. 0.23.0 rewords
+the `.comfyignore` comment, which quoted a scanned pattern for no reason. The
+other two are ordinary code and stay, so expect 0.23.0 to need a review too.
+Every version that became Active had been flagged first and was cleared by a
+reviewer.
+
 Review request: https://github.com/Comfy-Org/registry-backend/issues/296
 
 Since 0.20.1 the package leaves out `ARCHITECTURE.md` and this file (see

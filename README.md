@@ -280,7 +280,7 @@ there first:
   the lighting, colour grade, era, finish and mood it was rendered with.
 
 So set Identity Forge's `lighting` and `mood` to `None` and leave its
-shot type alone. See `examples/stylebook_with_identity_forge.json` for a
+shot type alone. See `example_workflows/stylebook_with_identity_forge.json` for a
 ready-to-run workflow, built against Identity Forge 0.85.0 — if your
 Identity Forge is newer and the example fails to load, right-click its
 node and choose **Fix node (recreate)**.
@@ -288,7 +288,8 @@ node and choose **Fix node (recreate)**.
 ## About the previews
 
 Each thumbnail is one model's reading of one style, on one subject, at one
-seed. Styles are written to be portable, but nothing reads identically
+seed. Most tiles in a category share a subject; a style that needs its own
+has one. Styles are written to be portable, but nothing reads identically
 everywhere. Treat the gallery as a guide, not a guarantee.
 
 Modifier thumbnails work the same way, with one difference worth knowing:

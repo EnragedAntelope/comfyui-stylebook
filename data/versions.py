@@ -44,6 +44,7 @@ RELEASES: tuple[str, ...] = (
     "0.21.0",
     "0.21.1",
     "0.22.0",
+    "0.23.0",
 )
 
 #: Entry id -> the release it first shipped in.
@@ -146,6 +147,7 @@ ADDED_IN: dict[str, dict[str, str]] = {
         "calotype_talbotype": "0.1.0",
         "calvin_hobbes_watterson": "0.16.0",
         "camaieu": "0.8.0",
+        "camden_town_group": "0.23.0",
         "cameo_brooch": "0.1.0",
         "candid": "0.1.0",
         "candle_making": "0.1.0",
@@ -622,6 +624,7 @@ ADDED_IN: dict[str, dict[str, str]] = {
         "pulp_comic": "0.1.0",
         "punk_collage": "0.8.0",
         "puppet_making_marionette": "0.1.0",
+        "purism": "0.23.0",
         "pysanky_egg": "0.8.0",
         "quilted": "0.1.0",
         "raku_ceramic": "0.8.0",
@@ -919,6 +922,7 @@ ADDED_IN: dict[str, dict[str, str]] = {
         "alvin_lustig": "0.13.0",
         "am_cassandre": "0.10.0",
         "amanda_conner": "0.16.0",
+        "amedee_ozenfant": "0.23.0",
         "amelia_pelaez": "0.1.0",
         "amrita_sher_gil": "0.8.0",
         "amy_sherald": "0.1.0",
@@ -1317,6 +1321,7 @@ ADDED_IN: dict[str, dict[str, str]] = {
         "hans_holbein": "0.10.0",
         "harald_sohlberg": "0.22.0",
         "harold_cohen": "0.15.0",
+        "harold_gilman": "0.23.0",
         "harry_callahan": "0.1.0",
         "harry_clarke": "0.1.0",
         "harvey_kurtzman": "0.1.0",
@@ -2015,6 +2020,7 @@ ADDED_IN: dict[str, dict[str, str]] = {
         "walter_crane": "0.10.0",
         "walter_de_maria": "0.1.0",
         "walter_molino": "0.18.0",
+        "walter_sickert": "0.23.0",
         "wanda_gag": "0.10.0",
         "wangechi_mutu": "0.1.0",
         "warhol": "0.1.0",

@@ -415,8 +415,6 @@ STYLE_SUBJECT = {
     "arcane_fortiche": "a fully clothed person standing, front-facing, "
                        "centred, waist-up",
     # Heavy-grain, halftone and wash looks cropped the head off at waist-up.
-    "watercolor": "a fully clothed person standing, head and shoulders "
-                  "fully in frame, front-facing, centred",
     "spider_verse": "a fully clothed person standing, head and shoulders "
                     "fully in frame, front-facing, centred",
     "grindhouse": "a fully clothed person standing in a plain interior, "
@@ -479,7 +477,95 @@ STYLE_SUBJECT = {
     "macchiaioli": "a fully clothed person seated in sunlight beside a "
                    "table holding a vase of flowers, their face lit and "
                    "clearly visible",
+    # 0.23.0, from a review of every older tile. "Waist-up" cropped the head off
+    # in half the photographic and drawn styles; _PORTRAIT_STYLES below handles
+    # those. These need a subject of their own: the style is a scale, a motion
+    # or a tradition that a standing person cannot show.
+    "aerial": "farm fields and a winding river seen from directly above",
+    "food": "a bowl of noodle soup topped with fresh herbs on a wooden table",
+    "macro": "a ladybird on a leaf covered in dew",
+    "photomicrography": "a thin slice of plant stem, its cells magnified",
+    "kirlian": "a single maple leaf",
+    "schlieren": "a lit candle with warm air rising from the flame",
+    "cymatics": "a square metal plate covered in fine white sand, seen from directly above",
+    "high_speed": "a drop of milk splashing into a crown shape",
+    "sports": "a sprinter in mid-stride on a running track",
+    "infrared": "a country lane lined with tall leafy trees",
+    "night": "a quiet city street with lit shop windows",
+    "panoramic": "a mountain range across a wide valley",
+    "tilt_shift": "a busy town square seen from high above",
+    "luminogram_photogram": "a fern frond, a key and a pair of scissors laid flat",
+    "chemigram": "flowing organic shapes and rings filling the whole sheet",
+    "photo_booth_strip": "the same smiling fully clothed person in four "
+                         "different poses, head and shoulders",
+    "deep_focus": "a fully clothed person close to the camera and another in a "
+                  "far doorway, both sharp",
+    "day_for_night": "a rider on horseback crossing open grassland",
+    "miniature_forced_perspective": "a harbour town with a lighthouse and "
+                                    "moored ships",
+    "split_screen": "a fully clothed person talking on a telephone in the left "
+                    "half, another person on a telephone in the right half",
+    "pov_first_person": "two hands gripping the handlebars of a bicycle on a "
+                        "country road",
+    "claymation": "a cheerful character with round eyes and a wide smile, "
+                  "standing and waving, full figure",
+    "calarts_tv_cartoon": "a cheerful character with a wide smile, standing "
+                          "and waving, full figure",
+    "still_life_drawing": "a jug, two apples and a folded cloth on a table",
+    "marker_rendering": "a sleek concept car, three-quarter view",
+    "tattoo_flash": "a swallow, a rose and an anchor",
+    "corporate_memphis": "a fully clothed person sitting cross-legged with a "
+                         "laptop",
+    "sakuga_impact": "a fully clothed character throwing a punch toward the "
+                     "viewer",
+    "superflat": "a smiling cartoon character among smiling cartoon flowers",
+    "kalighat": "a cat holding a fish in its mouth",
+    "gongbi": "a songbird on a flowering branch",
+    "reverse_glass": "a songbird among flowers",
+    "purism": "a carafe, a drinking glass and a guitar on a table",
+    "aboriginal_dot_painting": "winding trails linking round waterholes, seen "
+                               "from directly above",
+    "sand_painting": "a symmetrical design of a bird and four plants, seen "
+                     "from directly above",
+    "isometric_pixel": "a small cottage with a garden and a tree on a square "
+                       "plot of ground",
+    "ms_paint": "a smiling stick figure beside a house, a tree and a sun",
+    "normal_pass": "a carved stone lion",
+    "photoreal_3d": "a ripe pear and a brass teapot on a wooden table",
+    "ray_traced_render": "a glass sphere and two polished metal spheres on a "
+                         "chequered floor",
+    "real_time_render_game_engine": "an armoured adventurer standing in a "
+                                    "ruined stone courtyard",
+    "3d_matte_painting": "a walled city on a cliff above a wide river valley",
+    "needle_felted": "a small standing fox",
+    "polymer_clay_sculpting": "a small bird perched on a leafy branch",
+    "origami": "a crane with raised wings",
+    "netsuke_carving": "a curled sleeping rabbit",
 }
+
+#: Styles the category's "waist-up" person rendered headless or cropped to the
+#: legs. Naming the head and shoulders is the measured fix.
+_PORTRAIT_STYLES = (
+    "ai_generated_video", "airbrush", "ambrotype", "anaglyph_3d", "autochrome",
+    "ballpoint_pen", "c_print", "carbon_print", "caricature", "charcoal",
+    "chiaroscuro", "cibachrome", "colored_pencil", "cross_processed",
+    "daguerreotype", "fincher", "found_footage", "french_new_wave",
+    "gelatin_silver", "generative_ai_image", "giallo", "gouache", "graphite",
+    "gum_bichromate", "handheld_shaky_cam", "hitchcockian", "lenticular_print",
+    "lomography", "modern_digital_anime", "nineties_cel_anime", "oil_pastel",
+    "pastel_drawing", "pixel_art", "platinum_palladium", "polaroid",
+    "polaroid_transfer_emulsion_lift", "rotoscoping", "salt_print",
+    "sanguine_red_chalk", "scribble_art", "showa_retro_anime",
+    "sirkian_melodrama", "slit_scan", "smartphone_computational", "snorricam",
+    "solarization", "stippling", "technicolor", "the_simpsons",
+    "tintype_ferrotype", "urasawa_monster", "value_study", "watercolor",
+    "wet_plate",
+)
+STYLE_SUBJECT.update(dict.fromkeys(
+    _PORTRAIT_STYLES,
+    "the head and shoulders of a fully clothed person, looking straight at "
+    "the camera",
+))
 
 # Applied on top of each style's own negative, never instead of it. The
 # old builder discarded the per-style negative entirely, which is why

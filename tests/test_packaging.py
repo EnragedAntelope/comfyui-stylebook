@@ -117,14 +117,16 @@ class PackagedContentTests(unittest.TestCase):
         # The whole point of the gallery.
         "js/previews/index.json",
         "js/previews/painting.webp",
+        # The README and docs/custom-styles.md tell the reader to use these,
+        # and ComfyUI lists example_workflows/ in its template browser.
+        "example_workflows/stylebook_basic.json",
+        "user_styles.example.json",
     )
 
     MUST_NOT_SHIP = (
         "tests/test_engine.py",
         "scripts/build_previews.py",
-        "examples/stylebook_basic.json",
         "package.json",
-        "user_styles.example.json",
         "AGENTS.md",
         "CLAUDE.md",
         # Contributor and maintainer docs whose prose matched registry scan

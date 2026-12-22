@@ -428,22 +428,25 @@ function memoiseItems(build) {
   };
 }
 
+/** Lowercase and accent-free, so "dore" also finds the accented name. */
+const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 /**
- * Precompute the lowercased text `matches()` searches.
+ * Precompute the folded text `matches()` searches.
  *
- * Every field used to be re-lowercased for every item on every keystroke.
+ * Every field used to be re-folded for every item on every keystroke.
  * The group's *display* name is folded in here too, so searching
  * "photography" still finds a tile whose group key is `photography` and
  * "Fine Art" still finds one whose key is `fine-art`.
  */
 function withHaystack(item) {
-  item.haystack = [
+  item.haystack = fold([
     item.label,
     item.id,
     item.group ? groupName(item.group) : "",
     item.detail || "",
     (item.aliases || []).join(" "),
-  ].join("\u0000").toLowerCase();
+  ].join("\u0000"));
   return item;
 }
 
@@ -572,7 +575,7 @@ const modifierItems = memoiseItems(function buildModifierItems() {
 
 function matches(item, query) {
   if (!query) return true;
-  return item.haystack.includes(query.toLowerCase());
+  return item.haystack.includes(fold(query));
 }
 
 /** True when *item* was added by the release this build is. */
