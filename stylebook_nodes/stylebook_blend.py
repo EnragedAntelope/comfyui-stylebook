@@ -8,7 +8,7 @@ from __future__ import annotations
 
 try:
     from . import schema_options as opt
-    from .node_support import readout_text, report, send_resolved_event
+    from .node_support import readout_text, report, resolved_ui
     from .stylebook_core import (
         ARTIST_MAX, _split_items, dump_chain, filter_modifiers, get_blocked_axes,
         parse_chain, readout_detail, render_negative, render_prompt,
@@ -16,7 +16,7 @@ try:
     )
 except ImportError:  # pragma: no cover - standalone/test context
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import readout_text, report, send_resolved_event
+    from stylebook_nodes.node_support import readout_text, report, resolved_ui
     from stylebook_nodes.stylebook_core import (
         ARTIST_MAX, _split_items, dump_chain, filter_modifiers, get_blocked_axes,
         parse_chain, readout_detail, render_negative, render_prompt,
@@ -260,7 +260,7 @@ if _COMFY_AVAILABLE:
                     io.String.Output(display_name="negative"),
                     io.Custom(opt.CHAIN_TYPE).Output(display_name="style_chain"),
                 ],
-                hidden=[io.Hidden.unique_id],
+                has_intermediate_output=True,
             )
 
         @classmethod
@@ -281,8 +281,7 @@ if _COMFY_AVAILABLE:
             # write back to a widget (Blend has no Pin item -- see
             # js/stylebook_readout.js). Copy resolved prompt still works
             # off `prompt` alone.
-            send_resolved_event(
-                cls.hidden.unique_id,
+            ui = resolved_ui(
                 prompt,
                 readout=readout_text(
                     resolved_summary(chain),
@@ -290,4 +289,4 @@ if _COMFY_AVAILABLE:
                     warnings,
                 ),
             )
-            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain))
+            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain), ui=ui)

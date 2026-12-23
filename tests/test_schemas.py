@@ -15,6 +15,7 @@ that skip entirely.
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -33,11 +34,6 @@ from stylebook_nodes.stylebook_style import StylebookStyle  # noqa: E402
 
 NODES = [StylebookStyle, StylebookArtist, StylebookModifier,
          StylebookBlend, StylebookSheet]
-
-#: Nodes that show a readout on their face and therefore must declare
-#: io.Hidden.unique_id, the id send_sync targets.
-READOUT_NODES = [StylebookStyle, StylebookArtist, StylebookModifier,
-                  StylebookBlend, StylebookSheet]
 
 #: Widgets whose DOM/multiline placement makes them sort after every plain
 #: widget regardless of schema position -- see schema_options.WIDGET_ORDER.
@@ -74,13 +70,12 @@ class NodeSchemaTests(unittest.TestCase):
         ids = [n.define_schema().node_id for n in NODES]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_readout_nodes_declare_hidden_unique_id(self):
-        """A node that sends its readout needs io.Hidden.unique_id declared,
-        or the event has no node id for the frontend to match."""
-        for node in READOUT_NODES:
-            schema = node.define_schema()
-            self.assertIn("UNIQUE_ID", [h.value for h in schema.hidden],
-                          f"{node.__name__} does not declare Hidden.unique_id")
+    def test_every_node_replays_its_readout_when_cached(self):
+        """Without this flag ComfyUI sends nothing for a cached node, so its
+        readout stayed blank after a browser reload."""
+        for node in NODES:
+            self.assertTrue(node.define_schema().has_intermediate_output,
+                            node.__name__)
 
     def test_every_node_has_a_help_page_covering_its_sockets(self):
         """ComfyUI shows js/docs/<node_id>.md in its help panel."""
@@ -151,11 +146,7 @@ class NodeExecuteSmokeTests(unittest.TestCase):
     """
 
     def _run(self, node, **kwargs):
-        from types import SimpleNamespace
-        from unittest import mock
-        with mock.patch.object(node, "hidden",
-                               SimpleNamespace(unique_id=None), create=True):
-            return node.execute(**kwargs)
+        return node.execute(**kwargs)
 
     def _args(self, output):
         return getattr(output, "args", None)
@@ -187,12 +178,12 @@ class NodeExecuteSmokeTests(unittest.TestCase):
         out = self._run(StylebookSheet, user_prompt="a cat", count=3)
         self.assertEqual(len(self._args(out)[0]), 3)
 
-    def _event(self, node, **kwargs):
-        """What send_resolved_event was told while *node* ran."""
-        from unittest import mock
-        with mock.patch(f"{node.__module__}.send_resolved_event") as send:
-            self._run(node, **kwargs)
-        return send.call_args.kwargs
+    def _resolved(self, node, **kwargs):
+        """The one payload *node* hands the frontend."""
+        [payload] = self._run(node, **kwargs).ui["stylebook"]
+        # A dict here would be counted as an output file by ComfyUI's job list.
+        self.assertIsInstance(payload, str)
+        return json.loads(payload)
 
     def test_every_node_sends_its_face_text(self):
         for node, kwargs, expected in (
@@ -204,8 +195,8 @@ class NodeExecuteSmokeTests(unittest.TestCase):
         ):
             with self.subTest(node.__name__):
                 self.assertTrue(
-                    self._event(node, **kwargs)["readout"].startswith(expected),
-                    self._event(node, **kwargs)["readout"])
+                    self._resolved(node, **kwargs)["readout"].startswith(expected),
+                    self._resolved(node, **kwargs)["readout"])
 
     def test_readout_text_puts_warnings_first_and_stays_short(self):
         self.assertEqual(readout_text("A", "b", ["w1", "w2"]), "w1 | w2")
@@ -232,11 +223,23 @@ class NodeExecuteSmokeTests(unittest.TestCase):
              {"axis": "lighting"}),
         ):
             args = {"style_chain": chain, "mode": opt.MODE_PICK, **extra}
-            self.assertEqual(self._event(node, **args, **{field: label})[field], label)
-            self.assertIsNone(self._event(node, **args, **{field: off})[field])
-        repeat = self._event(StylebookArtist, style_chain=chain,
+            self.assertEqual(self._resolved(node, **args, **{field: label})[field], label)
+            self.assertIsNone(self._resolved(node, **args, **{field: off})[field])
+        repeat = self._resolved(StylebookArtist, style_chain=chain,
                              mode=opt.MODE_PICK, artist="Ansel Adams")
         self.assertIsNone(repeat["artist"], "a refused duplicate is not a pick")
+
+    def test_cycle_pool_names_the_widgets_its_size_depends_on(self):
+        """js/stylebook_cycle.js drops the size once one of them changes."""
+        for node, filters in (
+            (StylebookStyle, {"category": opt.DEFAULTS["category"], "tag_filter": "ink"}),
+            (StylebookArtist, {"category": opt.DEFAULTS["artist_category"], "tag_filter": "ink"}),
+            (StylebookModifier, {"axis": "lighting"}),
+        ):
+            pool = dict(self._resolved(node, **filters)["cycle_pool"])
+            self.assertGreater(pool.pop("size"), 0)
+            self.assertEqual(pool, filters)
+            self.assertLessEqual(set(pool), {i.id for i in node.define_schema().inputs})
 
     def test_empty_sheet_raises_a_named_error(self):
         # An empty list output crashes the next node with a bare IndexError.

@@ -9,7 +9,7 @@ from __future__ import annotations
 try:
     from ..data.styles import STYLES, get_style
     from . import schema_options as opt
-    from .node_support import own_pick, readout_text, report, send_resolved_event
+    from .node_support import own_pick, readout_text, report, resolved_ui
     from .stylebook_core import (
         cycle_style_id, dump_chain, filter_modifiers, filter_pool,
         get_blocked_axes, parse_chain, random_style_id, readout_detail,
@@ -18,7 +18,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.styles import STYLES, get_style
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import own_pick, readout_text, report, send_resolved_event
+    from stylebook_nodes.node_support import own_pick, readout_text, report, resolved_ui
     from stylebook_nodes.stylebook_core import (
         cycle_style_id, dump_chain, filter_modifiers, filter_pool,
         get_blocked_axes, parse_chain, random_style_id, readout_detail, render_negative,
@@ -265,7 +265,7 @@ if _COMFY_AVAILABLE:
                     io.String.Output(display_name="negative"),
                     io.Custom(opt.CHAIN_TYPE).Output(display_name="style_chain"),
                 ],
-                hidden=[io.Hidden.unique_id],
+                has_intermediate_output=True,
             )
 
         @classmethod
@@ -308,8 +308,7 @@ if _COMFY_AVAILABLE:
             meta = resolve_meta(chain)
             subject = chain["_meta"].get("user_prompt", "")
             prompt = render_prompt(chain, meta, subject)
-            send_resolved_event(
-                cls.hidden.unique_id,
+            ui = resolved_ui(
                 prompt,
                 readout=readout_text(
                     resolved_summary(chain),
@@ -317,6 +316,10 @@ if _COMFY_AVAILABLE:
                     warnings,
                 ),
                 style=own_pick(chain.get("style"), STYLES),
-                cycle_pool_size=len(filter_pool(opt.category_id(category), tag_filter)),
+                cycle_pool={
+                    "size": len(filter_pool(opt.category_id(category), tag_filter)),
+                    "category": category,
+                    "tag_filter": tag_filter,
+                },
             )
-            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain))
+            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain), ui=ui)

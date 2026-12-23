@@ -1,7 +1,6 @@
 import { app } from "../../scripts/app.js";
-import { api } from "../../scripts/api.js";
 import {
-  isEventForNode,
+  afterHook,
   isStylebookNode,
   makeWarn,
   setWidgetValue,
@@ -10,14 +9,14 @@ import {
 
 /*
  * The node-face readout, plus "Copy resolved prompt" and "Pin this pick",
- * two context-menu items. All three are driven by the `stylebook.resolved`
- * event the backend sends (see stylebook_nodes/node_support.py).
+ * two context-menu items. All three are driven by the `ui` output every
+ * node returns (see resolved_ui in stylebook_nodes/node_support.py).
  *
  * The node-face readout is capped at 300 characters and, for Style/
  * Artist/Modifier/Blend, has the user's own subject collapsed to a
  * literal "[subject]" marker -- useful to glance at, useless to copy.
  * "Copy resolved prompt" reads the full, untruncated text out of the
- * event payload instead.
+ * output instead.
  *
  * "Pin this pick" is the answer to a real feature request (found
  * something good on Random, want to keep it) that stops short of a
@@ -31,11 +30,10 @@ import {
  */
 
 const EXT_NAME = "stylebook.readout";
-const EVENT_NAME = "stylebook.resolved";
 const warn = makeWarn(EXT_NAME);
 
 //: comfyClass -> which widget Pin writes its result into, and which field
-//: of the event payload holds that result.
+//: of the output holds that result.
 const PIN_TARGETS = {
   StylebookStyle: { widget: "style", field: "style" },
   StylebookArtist: { widget: "artist", field: "artist" },
@@ -184,69 +182,45 @@ function showReadout(node, text) {
   node.__sbReadout.textContent = text;
 }
 
-/**
- * Wire one node instance to the resolved-event stream and its own
- * right-click menu: an own instance property that calls the `inherited`
- * one first, so other packs' entries (Manager's "Fix node (recreate)")
- * stay in the menu instead of being clobbered.
- */
-function setupReadoutNode(node) {
-  const handler = (event) => {
-    const detail = event && event.detail;
-    if (!detail || !isEventForNode(detail.node_id, node)) return;
-    node.__sbResolved = detail;
-    try {
-      showReadout(node, detail.readout);
-    } catch (error) {
-      warn("could not show the readout", error);
-    }
-  };
-  api.addEventListener(EVENT_NAME, handler);
-
-  // Without this, every node ever created keeps a live listener forever,
-  // even after being deleted from the graph -- a slow leak across
-  // ordinary edit-and-undo workflow sessions.
-  const inheritedRemoved = node.onRemoved;
-  node.onRemoved = function (...args) {
-    api.removeEventListener(EVENT_NAME, handler);
-    if (typeof inheritedRemoved === "function") {
-      try {
-        return inheritedRemoved.apply(this, args);
-      } catch (error) {
-        warn("an upstream onRemoved handler failed", error);
-      }
-    }
-    return undefined;
-  };
-
-  const inheritedMenu = node.getExtraMenuOptions;
-  node.getExtraMenuOptions = function (canvas, options) {
-    let result;
-    if (typeof inheritedMenu === "function") {
-      try {
-        result = inheritedMenu.call(this, canvas, options);
-      } catch (error) {
-        warn("an upstream menu handler failed", error);
-      }
-    }
-    try {
-      addMenuItems(this, options);
-    } catch (error) {
-      warn("could not add the readout menu items", error);
-    }
-    return result;
-  };
+/** Take what a run (or a cached one) resolved for *node* and show it. */
+function takeOutput(node, output) {
+  // One entry per execution: a list input runs the node several times.
+  const record = output?.stylebook?.at(-1);
+  if (!record) return;
+  const resolved = JSON.parse(record);
+  node.__sbResolved = resolved;
+  showReadout(node, resolved.readout);
 }
 
 app.registerExtension({
   name: EXT_NAME,
 
   async nodeCreated(node) {
-    try {
-      if (!isStylebookNode(node)) return;
-      setupReadoutNode(node);
-    } catch (error) {
-      warn("readout setup failed", error);
+    if (!isStylebookNode(node)) return;
+    afterHook(node, "onExecuted", function (output) {
+      takeOutput(this, output);
+    });
+    afterHook(node, "getExtraMenuOptions", function (_canvas, options) {
+      addMenuItems(this, options);
+    });
+  },
+
+  /**
+   * ComfyUI put stored outputs back: the user returned to a workflow tab or
+   * opened a past job. onExecuted does not run then. Keys are "<node id>", or
+   * "<subgraph uuid>:<node id>" inside a subgraph.
+   */
+  onNodeOutputsUpdated(outputs) {
+    for (const [locator, output] of Object.entries(outputs || {})) {
+      if (!output?.stylebook) continue;
+      try {
+        const [id, subgraph] = locator.split(":").reverse();
+        const graph = subgraph ? app.rootGraph?.subgraphs?.get(subgraph) : app.rootGraph;
+        const node = graph?.getNodeById(id);
+        if (isStylebookNode(node)) takeOutput(node, output);
+      } catch (error) {
+        warn("could not restore a readout", error);
+      }
     }
   },
 });

@@ -1,9 +1,7 @@
 import { app } from "../../scripts/app.js";
-import { api } from "../../scripts/api.js";
 import {
-  isEventForNode,
+  afterHook,
   isStylebookNode,
-  makeWarn,
   setWidgetValue,
   widgetsByName,
 } from "./stylebook_shared.js";
@@ -16,16 +14,16 @@ import {
  * queue, read the result, bump the index, queue again. This extension adds a
  * per-node toggle ("Auto-advance cycle") that advances `cycle_index` by one on
  * every queued run while the node is in Cycle mode, wrapping at the pool
- * size the backend reports in the `stylebook.resolved` event.
+ * size the node's last run reported (stylebook_readout.js keeps it).
  *
- * The advance hangs off the widget's `afterQueued` hook, not off the
- * `stylebook.resolved` event. ComfyUI serialises every item of a Batch count
- * before any of them executes, so an execution event arrives after the whole
- * batch is already queued: advancing there ran the same index N times and then
- * jumped by N. `afterQueued` fires once per queued item, which is what makes a
- * batch of N walk N consecutive entries. The event now only supplies the pool
- * size to wrap at; before the first run it is unknown, and the backend takes
- * the index modulo the pool anyway, so the widget just counts up.
+ * The advance hangs off the widget's `afterQueued` hook, not off the run's
+ * output. ComfyUI serialises every item of a Batch count before any of them
+ * executes, so the output arrives after the whole batch is already queued:
+ * advancing there ran the same index N times and then jumped by N.
+ * `afterQueued` fires once per queued item, which is what makes a batch of N
+ * walk N consecutive entries. The output only supplies the pool size to wrap
+ * at; before the first run it is unknown, and the backend takes the index
+ * modulo the pool anyway, so the widget just counts up.
  *
  * It is a node *property*, not a widget, so it changes nothing about the saved
  * graph schema: old workflows load and run exactly as before. The toggle
@@ -38,8 +36,6 @@ import {
 
 const EXT_NAME = "stylebook.cycle";
 const PROP = "stylebook_auto_advance";
-const EVENT_NAME = "stylebook.resolved";
-const warn = makeWarn(EXT_NAME);
 
 function autoAdvanceOn(node) {
   const props = node.properties || {};
@@ -48,8 +44,33 @@ function autoAdvanceOn(node) {
   return props[PROP] === undefined ? true : Boolean(props[PROP]);
 }
 
-function hasCycleWidget(node) {
-  return Boolean(widgetsByName(node)["cycle_index"]);
+const MARK = " (auto)";
+
+/**
+ * Say on the cycle_index widget itself that it moves on its own.
+ *
+ * A canvas glyph did this, but Nodes 2.0 never calls onDrawForeground. A
+ * label shows in both, and the widget is hidden outside Cycle mode. The old
+ * mark comes off first, so a name the user gave the widget survives.
+ */
+function markCycle(node) {
+  const widget = widgetsByName(node)["cycle_index"];
+  if (!widget) return;
+  let label = widget.label || widget.name;
+  if (label.endsWith(MARK)) label = label.slice(0, -MARK.length);
+  widget.label = autoAdvanceOn(node) ? label + MARK : label;
+}
+
+/**
+ * The size of the pool set now, or undefined when no run has reported it.
+ * A size from before the user changed the filter made a batch loop over the
+ * old pool's few entries.
+ */
+function knownPoolSize(node) {
+  const { size, ...filter } = node.__sbResolved?.cycle_pool ?? {};
+  const widgets = widgetsByName(node);
+  const current = Object.entries(filter).every(([name, value]) => widgets[name]?.value === value);
+  return current ? size : undefined;
 }
 
 // LiteGraph node modes that do not execute: NEVER (muted) and BYPASS.
@@ -73,98 +94,29 @@ function advanceCycle(node, cycleWidget, poolSize) {
 }
 
 function setupCycleNode(node) {
-  const originalMenu = node.getExtraMenuOptions;
-  node.getExtraMenuOptions = function (ctx, options) {
-    // The return value is only ever the inherited handler's: LiteGraph
-    // concatenates it with `options`, so returning `options` itself drew
-    // the whole node menu twice.
-    let result;
-    if (typeof originalMenu === "function") {
-      // Same guard as stylebook_readout.js: one failing handler must not
-      // take this toggle, or the rest of the menu, down with it.
-      try {
-        result = originalMenu.call(node, ctx, options);
-      } catch (err) {
-        warn(`an upstream menu handler failed: ${err}`);
-      }
-    }
-    if (!hasCycleWidget(node)) return result;
+  const cycleWidget = widgetsByName(node)["cycle_index"];
+  if (!cycleWidget) return;
+
+  afterHook(node, "getExtraMenuOptions", (_canvas, options) => {
     const on = autoAdvanceOn(node);
     options.push({
       content: on ? "Auto-advance cycle: ON" : "Auto-advance cycle: OFF",
       callback: () => {
         if (!node.properties) node.properties = {};
         node.properties[PROP] = !on;
-        if (app.graph && typeof app.graph.setDirtyCanvas === "function") {
-          app.graph.setDirtyCanvas(true, false);
-        }
+        markCycle(node);
+        node.setDirtyCanvas(true, false);
       },
     });
-    return result;
-  };
+  });
 
-  // 0 = not reported yet. Updated by every run's event.
-  let poolSize = 0;
-  const handler = (e) => {
-    const detail = e && e.detail;
-    if (!detail || !isEventForNode(detail.node_id, node)) return;
-    const reported = Number(detail.cycle_pool_size);
-    if (Number.isFinite(reported) && reported > 0) poolSize = reported;
-  };
-  api.addEventListener(EVENT_NAME, handler);
+  afterHook(cycleWidget, "afterQueued", () => {
+    advanceCycle(node, cycleWidget, knownPoolSize(node));
+  });
 
-  const cycleWidget = widgetsByName(node)["cycle_index"];
-  if (cycleWidget) {
-    const inheritedAfterQueued = cycleWidget.afterQueued;
-    cycleWidget.afterQueued = function (...args) {
-      if (typeof inheritedAfterQueued === "function") {
-        try {
-          inheritedAfterQueued.apply(this, args);
-        } catch (err) {
-          warn(`an upstream afterQueued handler failed: ${err}`);
-        }
-      }
-      try {
-        advanceCycle(node, cycleWidget, poolSize);
-      } catch (err) {
-        warn(`cycle advance failed: ${err}`);
-      }
-    };
-  }
-
-  const originalOnRemoved = node.onRemoved;
-  node.onRemoved = function () {
-    api.removeEventListener(EVENT_NAME, handler);
-    if (typeof originalOnRemoved === "function") {
-      originalOnRemoved.call(node);
-    }
-  };
-
-  const inheritedDraw = node.onDrawForeground;
-  node.onDrawForeground = function (ctx) {
-    if (typeof inheritedDraw === "function") {
-      try {
-        inheritedDraw.call(node, ctx);
-      } catch (err) {
-        warn(`draw error: ${err}`);
-      }
-    }
-    if (autoAdvanceOn(node) && hasCycleWidget(node) && ctx) {
-      const modeWidget = widgetsByName(node)["mode"];
-      if (!modeWidget || modeWidget.value === "Cycle") {
-        try {
-          ctx.save();
-          ctx.font = "11px sans-serif";
-          ctx.fillStyle = "#ffcf5a";
-          ctx.fillText("↻", node.size[0] - 16, 14);
-          ctx.restore();
-        } catch (err) {
-          // Canvas drawing is best-effort; the toggle in the menu is the
-          // source of truth and must never depend on it.
-        }
-      }
-    }
-  };
+  markCycle(node);
+  // A loaded or pasted node gets its saved toggle after nodeCreated.
+  afterHook(node, "onConfigure", () => markCycle(node));
 }
 
 app.registerExtension({

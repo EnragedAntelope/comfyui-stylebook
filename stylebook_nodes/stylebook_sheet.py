@@ -12,7 +12,7 @@ from __future__ import annotations
 try:
     from ..data.styles import STYLES, resolve_style_name
     from . import schema_options as opt
-    from .node_support import readout_text, report, send_resolved_event
+    from .node_support import readout_text, report, resolved_ui
     from .stylebook_core import (
         filter_modifiers, get_blocked_axes, parse_chain, render_negative,
         render_prompt, resolve_meta, sheet_style_ids,
@@ -20,7 +20,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.styles import STYLES, resolve_style_name
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import readout_text, report, send_resolved_event
+    from stylebook_nodes.node_support import readout_text, report, resolved_ui
     from stylebook_nodes.stylebook_core import (
         filter_modifiers, get_blocked_axes, parse_chain, render_negative,
         render_prompt, resolve_meta, sheet_style_ids,
@@ -288,7 +288,7 @@ if _COMFY_AVAILABLE:
                     io.String.Output(display_name="negative", is_output_list=True),
                     io.String.Output(display_name="style_names", is_output_list=True),
                 ],
-                hidden=[io.Hidden.unique_id],
+                has_intermediate_output=True,
             )
 
         @classmethod
@@ -322,10 +322,9 @@ if _COMFY_AVAILABLE:
             # exactly what "Copy resolved prompt" puts on the clipboard.
             # `styles` is what Pin writes into the styles box, freezing a
             # seeded draw that a later release would otherwise shift.
-            send_resolved_event(
-                cls.hidden.unique_id,
+            ui = resolved_ui(
                 "\n".join(prompts),
                 readout=readout_text(summary, warnings=warnings),
                 styles="\n".join(labels),
             )
-            return io.NodeOutput(prompts, negatives, labels)
+            return io.NodeOutput(prompts, negatives, labels, ui=ui)

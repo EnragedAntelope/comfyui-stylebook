@@ -29,5 +29,5 @@ Writes your subject into a visual style. Start every chain with this node.
 ## Tips
 
 - After a run, the node shows what it picked. Right-click it for **Copy resolved prompt** and **Pin this pick**, which keeps a Random result you like.
-- To sweep a category, use Cycle and raise Batch count. To hold one position, right-click and turn off **Auto-advance cycle**.
+- To sweep a category, use Cycle and raise Batch count: `cycle_index` reads **(auto)** while it moves on its own. To hold one position, right-click and turn off **Auto-advance cycle**.
 - In the gallery, a **scene** badge means the style also decides the setting, and an **adds** badge means it brings an object with it. `strength` set to `subtle` reduces both.

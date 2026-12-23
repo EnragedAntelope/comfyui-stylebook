@@ -6,10 +6,7 @@ ComfyUI import and remains testable on a runner without ComfyUI.
 
 from __future__ import annotations
 
-try:
-    from server import PromptServer  # type: ignore[import-not-found]
-except ImportError:  # pragma: no cover - no ComfyUI in the test environment
-    PromptServer = None  # type: ignore[assignment]
+import json
 
 #: Longest readout shown on the node face. Past this the text stops being
 #: glanceable and the node grows enough to shove the graph around.
@@ -65,8 +62,7 @@ def readout_text(
     return text
 
 
-def send_resolved_event(
-    unique_id,
+def resolved_ui(
     prompt: str,
     *,
     readout: str,
@@ -75,9 +71,9 @@ def send_resolved_event(
     modifier: str | None = None,
     axis: str | None = None,
     styles: str | None = None,
-    cycle_pool_size: int | None = None,
-) -> None:
-    """Tell the frontend what this node resolved, for its face, Copy and Pin.
+    cycle_pool: dict | None = None,
+) -> dict[str, list[str]]:
+    """The node's ``ui`` output: what it resolved, for its face, Copy and Pin.
 
     ``prompt`` is the full, untruncated text -- what "Copy resolved prompt"
     puts on the clipboard, since ``readout``, the node-face text, is capped
@@ -87,23 +83,21 @@ def send_resolved_event(
     own widgets. ``styles`` is Sheet's drawn list, one label per line, which
     Pin writes into its ``styles`` box. Blend sets none of them: a blended
     style is a synthetic composite with no widget to write back to.
+    ``cycle_pool`` is the ``size`` auto-advance wraps at, with the value of
+    each widget that size depends on, so a later filter change voids it.
 
-    Failure here is never allowed to break execution: this is a
-    convenience, and the node's real output is its return value.
+    ComfyUI caches this with the node's outputs, and identical nodes may
+    share one cache entry, so nothing here may name a node. It is JSON text
+    because ComfyUI's job list counts every dict in a ``ui`` list as an
+    output file.
     """
-    if PromptServer is None or not unique_id:
-        return
-    try:
-        PromptServer.instance.send_sync("stylebook.resolved", {
-            "node_id": unique_id,
-            "prompt": prompt,
-            "readout": readout,
-            "style": style,
-            "artist": artist,
-            "modifier": modifier,
-            "axis": axis,
-            "styles": styles,
-            "cycle_pool_size": cycle_pool_size,
-        })
-    except Exception as error:  # noqa: BLE001 - never break a render over this
-        print(f"[Stylebook] could not send the resolved event: {error}")
+    return {"stylebook": [json.dumps({
+        "prompt": prompt,
+        "readout": readout,
+        "style": style,
+        "artist": artist,
+        "modifier": modifier,
+        "axis": axis,
+        "styles": styles,
+        "cycle_pool": cycle_pool,
+    })]}
