@@ -4961,7 +4961,7 @@
     },
     "lighting": {
       "atlas": "lighting.webp",
-      "rev": "015d711d",
+      "rev": "ac548ba5",
       "tiles": {
         "_baseline": {
           "x": 0,
@@ -5147,7 +5147,7 @@
     },
     "color_grade": {
       "atlas": "color_grade.webp",
-      "rev": "1de43577",
+      "rev": "87d24d81",
       "tiles": {
         "_baseline": {
           "x": 0,
@@ -5279,7 +5279,7 @@
     },
     "era": {
       "atlas": "era.webp",
-      "rev": "e0c9bcb7",
+      "rev": "f03fef78",
       "tiles": {
         "_baseline": {
           "x": 0,
@@ -5543,7 +5543,7 @@
     },
     "finish": {
       "atlas": "finish.webp",
-      "rev": "30bf435d",
+      "rev": "7a2b7ce5",
       "tiles": {
         "_baseline": {
           "x": 0,

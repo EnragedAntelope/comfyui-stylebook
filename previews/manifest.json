@@ -83,7 +83,7 @@
       "hash": "06c1868c9789de62"
     },
     "chromatic_aberration": {
-      "hash": "f731ea310b021223"
+      "hash": "0caf2e570030d895"
     },
     "cool_blue": {
       "hash": "2eb095464ccbc121"
@@ -110,7 +110,7 @@
       "hash": "103a2218b262a2ce"
     },
     "distressed_damage": {
-      "hash": "33ea3801cee81b08"
+      "hash": "9f0406302e07d00f"
     },
     "dithered": {
       "hash": "c26d736826b82dad"
@@ -185,7 +185,7 @@
       "hash": "b3122a6194df33a7"
     },
     "faded_film": {
-      "hash": "8779230aaa6432f7"
+      "hash": "54ec206167667b9a"
     },
     "far_future": {
       "hash": "f5ed050b827329a6"
@@ -197,10 +197,10 @@
       "hash": "1c0a270f57f91985"
     },
     "fluorescent_overhead": {
-      "hash": "7ad6242eb738396d"
+      "hash": "e34ce8fc597a9aa3"
     },
     "georgian_18c": {
-      "hash": "4963ac5955700518"
+      "hash": "d0cdc72596b70cbf"
     },
     "glitch_artifact": {
       "hash": "02df6a8b02cd9d4d"
@@ -257,7 +257,7 @@
       "hash": "6711e14ce729bee9"
     },
     "lens_flare": {
-      "hash": "fed0edccc25f32bf"
+      "hash": "f68cd81a8dd81d03"
     },
     "light_leak": {
       "hash": "4cec39f898d30c11"
@@ -275,7 +275,7 @@
       "hash": "0fc13f8900b7ec14"
     },
     "moire": {
-      "hash": "ed2b82a80d8c3218"
+      "hash": "9ccf2705b4fb3201"
     },
     "monochrome_green": {
       "hash": "97f3155ee8778c51"
@@ -401,7 +401,7 @@
       "hash": "e03decb1330e716b"
     },
     "studio_softbox": {
-      "hash": "7849bdbf7e1934c9"
+      "hash": "f900ea608a8edf6f"
     },
     "swirl_bokeh": {
       "hash": "bf5b10763fdeea0b"
@@ -425,7 +425,7 @@
       "hash": "4ed9fe16ec16a6db"
     },
     "velvia": {
-      "hash": "369b814898ab53c4"
+      "hash": "a482fe3f78beaa9b"
     },
     "vhs_artifacts": {
       "hash": "a098823f38ebe9ca"

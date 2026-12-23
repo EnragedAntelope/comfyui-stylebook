@@ -1096,8 +1096,32 @@ construction. `teal_orange` renders better than its shipped tile now that
 investigation had concluded was load-bearing — survived the swap to
 "midtones" with its tile intact. That falsifies the strong reading of
 that lesson. The weaker reading still holds, and `fluorescent_overhead`
-is its evidence: two body-free rewrites both rendered worse, so it was
-reverted to shipped text rather than kept for the principle's sake.
+was its evidence: two body-free rewrites both rendered worse, so it was
+reverted to shipped text rather than kept for the principle's sake. (0.23.1
+found a wording that works by describing the green tinge instead of the tubes.)
+
+### A tile proves one model, on one subject (0.23.1)
+
+Tiles are Chroma renders of a person indoors. 0.23.1 rendered every modifier
+except `period_dress` on Krea 2 with a fox on a harbour dock, and rechecked
+each rewrite on Chroma with both subjects. Most wordings carried over. The ones
+that did not were drawing a word literally, often on Chroma too once the
+subject changed:
+
+| Wording | What was drawn | What works |
+|---|---|---|
+| lens "ghosts" | translucent people | "soft translucent coloured discs" |
+| "a large studio softbox" | the lamp and its stand | "a broad diffused key" |
+| "overhead fluorescent tubes" | a tube hanging in the sky | "a slight green tinge", light "from directly above" |
+| "gilded detailing", "ornament" | a decorative border | the painting manner and its palette |
+| "purple edge" | a purple sky | thin red and cyan fringes, "natural colour everywhere else" |
+| moire "ripples" | ripples in the sky and dock | "fine regular curved lines" over the whole image |
+| "a faded print" | a black and white photo | "natural colours still recognisable but washed pale" |
+
+A rewrite that wins on one model can lose on the other, as
+`high_saturation` and `inverted_negative` did, so those keep their shipped
+text. So does `dappled_shade`, which still paints spots on the subject on
+Krea 2; two rewrites were worse. Change a modifier only when it holds on both.
 
 ### Why a declared field beat an exemption map
 
