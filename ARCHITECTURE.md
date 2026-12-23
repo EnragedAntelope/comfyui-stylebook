@@ -1272,11 +1272,12 @@ style"), the subject came back as the subject.
 The exception is a franchise whose look *is* its character design — The
 Simpsons, South Park, the Muppets, LEGO, Funko Pop. Strip the name and
 nothing distinguishes the look, so those keep it and accept that the tile
-shows a house-style character. Dragon Ball is the honest limit: its tile
-draws Goku whether the prose names the franchise, the creator or neither,
-because "angular spiky silhouettes, compact muscular proportions" *is*
-Goku. It ships because that is also what people pick it for; the user's
-own subject steers harder than the category's placeholder one.
+shows a house-style character. Dragon Ball was
+thought to be the limit: with the category's "a character" its tile drew
+Goku whether the prose named the franchise, the creator or neither. The
+subject was the cause, not the prose. A described person ("a young woman
+with short hair in a jacket and scarf") keeps their own look, so the tile
+has its own `STYLE_SUBJECT`.
 
 Three candidates were dropped rather than shipped weak (Attack on Titan,
 Jujutsu Kaisen, Hellboy — each failed three wordings) and one because it

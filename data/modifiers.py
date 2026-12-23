@@ -410,9 +410,9 @@ MODIFIERS: dict[str, dict] = {
         "label": "Split Tone",
         "axis": "color_grade",
         "aliases": ["split toning", "two-tone grade"],
-        "tags": "faded film colour grade, slightly bluish shadows, slightly creamy highlights, natural midtones, gently lowered saturation, clear detail throughout",
-        "prose": "graded like faded film: slightly bluish shadows and slightly creamy highlights, natural midtones between them, gently lowered saturation and clear detail throughout.",
-        "negative": "single cast, uniform tint, natural colour, divided picture, half and half",
+        "tags": "split-toned photograph, 1990s fashion magazine print, cool blue in the blacks, warm cream in the whites, natural midtones, clear detail throughout",
+        "prose": "edited as a split-toned photograph, 1990s fashion magazine print: cool blue in the blacks, warm cream in the whites, natural midtones, clear detail throughout.",
+        "negative": "single cast, uniform tint, monochrome, divided picture, half and half",
     },
     "teal_orange": {
         "label": "Teal & Orange",

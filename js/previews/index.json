@@ -2399,7 +2399,7 @@
     },
     "anime_manga": {
       "atlas": "anime_manga.webp",
-      "rev": "4bcf9922",
+      "rev": "c0b926a9",
       "tiles": {
         "akira_otomo": {
           "x": 0,
@@ -4007,7 +4007,7 @@
     },
     "craft_material": {
       "atlas": "craft_material.webp",
-      "rev": "b1a78f1c",
+      "rev": "96b95600",
       "tiles": {
         "adinkra_stamped": {
           "x": 0,
@@ -5147,7 +5147,7 @@
     },
     "color_grade": {
       "atlas": "color_grade.webp",
-      "rev": "2419b5fa",
+      "rev": "1de43577",
       "tiles": {
         "_baseline": {
           "x": 0,
