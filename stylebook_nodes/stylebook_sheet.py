@@ -12,7 +12,7 @@ from __future__ import annotations
 try:
     from ..data.styles import STYLES, resolve_style_name
     from . import schema_options as opt
-    from .node_support import report, send_resolved_event, show_readout
+    from .node_support import readout_text, report, send_resolved_event
     from .stylebook_core import (
         filter_modifiers, get_blocked_axes, parse_chain, render_negative,
         render_prompt, resolve_meta, sheet_style_ids,
@@ -20,7 +20,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.styles import STYLES, resolve_style_name
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import report, send_resolved_event, show_readout
+    from stylebook_nodes.node_support import readout_text, report, send_resolved_event
     from stylebook_nodes.stylebook_core import (
         filter_modifiers, get_blocked_axes, parse_chain, render_negative,
         render_prompt, resolve_meta, sheet_style_ids,
@@ -317,13 +317,15 @@ if _COMFY_AVAILABLE:
                 # next node, which dies with a bare IndexError naming nothing.
                 raise ValueError(" ".join(warnings) or "Sheet: no styles to emit.")
             summary = f"{len(prompts)} styles: " + ", ".join(labels)
-            show_readout(cls.hidden.unique_id, summary, warnings=warnings)
             # One prompt per line: currently the only way to read every
             # entry without wiring a preview node onto a list output, and
             # exactly what "Copy resolved prompt" puts on the clipboard.
             # `styles` is what Pin writes into the styles box, freezing a
             # seeded draw that a later release would otherwise shift.
             send_resolved_event(
-                cls.hidden.unique_id, "\n".join(prompts), styles="\n".join(labels)
+                cls.hidden.unique_id,
+                "\n".join(prompts),
+                readout=readout_text(summary, warnings=warnings),
+                styles="\n".join(labels),
             )
             return io.NodeOutput(prompts, negatives, labels)

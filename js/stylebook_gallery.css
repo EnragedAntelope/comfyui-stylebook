@@ -648,3 +648,19 @@
 .stylebook-toast-error {
     border-color: #d06060;
 }
+
+/* What a node resolved, on its own face (stylebook_readout.js). */
+.stylebook-readout {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 4px 8px;
+    overflow: auto;
+    border-radius: 4px;
+    background: var(--comfy-input-bg, #222);
+    color: var(--input-text, #ddd);
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+}

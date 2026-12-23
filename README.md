@@ -69,6 +69,9 @@ something you landed on without setting up a `user_styles.json`. On Sheet,
 Pin writes the drawn styles into the styles box, so you can drop or reorder
 entries, and a later release adding styles cannot reshuffle the sheet.
 
+Every node also has its own help page: select the node and click the info
+button above it.
+
 ![The style gallery](docs/images/style-gallery.png)
 
 ### Finding what changed

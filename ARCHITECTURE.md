@@ -33,8 +33,9 @@ js/
   stylebook_data.json     Generated. The corpus, fetched on first picker open.
   stylebook_shared.js     Helpers shared by every frontend module below.
   stylebook_gallery.js    Hand-written frontend. The generator never touches it.
-  stylebook_readout.js    "Copy resolved prompt" / "Pin this pick" menu items.
+  stylebook_readout.js    The node-face readout, "Copy resolved prompt" / "Pin this pick".
   stylebook_gallery.css   Themed against ComfyUI's CSS custom properties.
+  docs/                   One help page per node, named <node_id>.md. ComfyUI shows them.
   previews/               Sprite atlases plus index.json, served statically.
 previews/
   src/                    Full-size renders (gitignored, rebuildable).
@@ -562,11 +563,14 @@ Every node shows two lines on its own face: `stylebook_core.resolved_summary`
 (a short "Style · Artist · Modifier (axis)" line, never truncated) and
 `readout_detail` (the rendered style/artist/modifier text, with the user's
 own subject collapsed to a literal `[subject]` marker). Both are built in
-`node_support.show_readout`.
+`node_support.readout_text`.
 
-**Known gap:** `send_progress_text` is a progress message, and frontend
-1.62.3 removes it when the job finishes, in classic and Nodes 2.0. The
-`stylebook.resolved` event still arrives, so Copy and Pin work.
+The text travels in the `stylebook.resolved` event as `readout`, and
+`js/stylebook_readout.js` shows it in a DOM widget of our own. It used to go
+through `send_progress_text`, but that is a progress message, and frontend
+1.62.3 removes it when the job finishes, in classic and Nodes 2.0. A DOM
+widget draws in both. The first run creates it, so it always sits after the
+declared widgets, and it is left out of both the save and the queued prompt.
 
 This replaced a single-line readout that showed the rendered prompt
 truncated from the front. With `placement=append` (the default) the
@@ -581,7 +585,7 @@ of the prompt this node is actually responsible for, which is also the
 part worth spending the truncation budget on.
 
 Alongside the readout, `node_support.send_resolved_event` sends a
-`stylebook.resolved` PromptServer event: `{node_id, prompt, style, artist,
+`stylebook.resolved` PromptServer event: `{node_id, prompt, readout, style, artist,
 modifier, axis, styles, cycle_pool_size}`, with `prompt` full and untruncated. `js/stylebook_readout.js`
 listens for it and adds two context-menu items:
 

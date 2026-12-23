@@ -75,6 +75,12 @@ export function makeNode(comfyClass, id = "1") {
     return widget;
   };
 
+  node.addDOMWidget = function addDOMWidget(name, type, element, options) {
+    const widget = this.addWidget(type, name, undefined, null, options);
+    widget.element = element;
+    return widget;
+  };
+
   return node;
 }
 

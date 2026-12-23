@@ -146,6 +146,35 @@ test("an execution id through a host that is not a subgraph matches nothing", as
   assert.equal(copyEnabled(node), false);
 });
 
+// --- the node-face readout ----------------------------------------------------
+
+for (const comfyClass of ALL_NODES) {
+  test(`${comfyClass}: a run shows its text in one unsaved widget after the declared ones`, async () => {
+    const node = await setUp(comfyClass, "7");
+    const declared = node.widgets.map((w) => w.name);
+    node.computeSize = () => [140, 300];
+
+    apiStub.__dispatch("stylebook.resolved", { node_id: "7", prompt: "...", readout: "Cyanotype" });
+    assert.equal(node.size[1], 300, "the node did not grow to fit the readout");
+    node.setSize([140, 500]);
+    apiStub.__dispatch("stylebook.resolved", { node_id: "7", prompt: "...", readout: "Risograph" });
+
+    assert.deepEqual(node.widgets.map((w) => w.name), [...declared, "stylebook_readout"]);
+    const widget = node.widgets.at(-1);
+    assert.equal(widget.element.textContent, "Risograph");
+    assert.equal(widget.serialize, false, "the readout would be saved in widgets_values");
+    assert.equal(widget.options.serialize, false, "the readout would be sent as an input");
+    assert.equal(node.size[1], 500, "a second run changed the height the user set");
+  });
+}
+
+test("a frontend without addDOMWidget still gets Copy and Pin", async () => {
+  const node = await setUp("StylebookStyle", "7");
+  delete node.addDOMWidget;
+  apiStub.__dispatch("stylebook.resolved", { node_id: "7", prompt: "p", style: "Cyanotype", readout: "Cyanotype" });
+  assert.equal(find(menuFor(node), "Pin this pick").disabled, false);
+});
+
 // --- Copy puts the full untruncated prompt on the clipboard -----------------
 
 test("Copy resolved prompt writes the full prompt from the event, not the truncated node-face readout", async () => {

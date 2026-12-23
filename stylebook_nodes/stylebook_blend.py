@@ -8,7 +8,7 @@ from __future__ import annotations
 
 try:
     from . import schema_options as opt
-    from .node_support import report, send_resolved_event, show_readout
+    from .node_support import readout_text, report, send_resolved_event
     from .stylebook_core import (
         ARTIST_MAX, _split_items, dump_chain, filter_modifiers, get_blocked_axes,
         parse_chain, readout_detail, render_negative, render_prompt,
@@ -16,7 +16,7 @@ try:
     )
 except ImportError:  # pragma: no cover - standalone/test context
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import report, send_resolved_event, show_readout
+    from stylebook_nodes.node_support import readout_text, report, send_resolved_event
     from stylebook_nodes.stylebook_core import (
         ARTIST_MAX, _split_items, dump_chain, filter_modifiers, get_blocked_axes,
         parse_chain, readout_detail, render_negative, render_prompt,
@@ -276,16 +276,18 @@ if _COMFY_AVAILABLE:
             meta = resolve_meta(chain)
             subject = chain["_meta"].get("user_prompt", "")
             prompt = render_prompt(chain, meta, subject)
-            show_readout(
-                cls.hidden.unique_id,
-                resolved_summary(chain),
-                readout_detail(chain, meta, subject),
-                warnings,
-            )
             # No style/artist/modifier/axis: a blend's style is a synthetic
             # merged record, not a single named pick a Pin menu item could
             # write back to a widget (Blend has no Pin item -- see
             # js/stylebook_readout.js). Copy resolved prompt still works
             # off `prompt` alone.
-            send_resolved_event(cls.hidden.unique_id, prompt)
+            send_resolved_event(
+                cls.hidden.unique_id,
+                prompt,
+                readout=readout_text(
+                    resolved_summary(chain),
+                    readout_detail(chain, meta, subject),
+                    warnings,
+                ),
+            )
             return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain))

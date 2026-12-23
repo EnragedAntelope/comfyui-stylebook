@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from stylebook_nodes import schema_options as opt  # noqa: E402
+from stylebook_nodes.node_support import READOUT_LIMIT, readout_text  # noqa: E402
 from stylebook_nodes.stylebook_artist import StylebookArtist  # noqa: E402
 from stylebook_nodes.stylebook_blend import StylebookBlend  # noqa: E402
 from stylebook_nodes.stylebook_modifier import StylebookModifier  # noqa: E402
@@ -34,7 +35,7 @@ NODES = [StylebookStyle, StylebookArtist, StylebookModifier,
          StylebookBlend, StylebookSheet]
 
 #: Nodes that show a readout on their face and therefore must declare
-#: io.Hidden.unique_id, the id send_progress_text/send_sync target.
+#: io.Hidden.unique_id, the id send_sync targets.
 READOUT_NODES = [StylebookStyle, StylebookArtist, StylebookModifier,
                   StylebookBlend, StylebookSheet]
 
@@ -74,12 +75,25 @@ class NodeSchemaTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_readout_nodes_declare_hidden_unique_id(self):
-        """A node that calls show_readout needs io.Hidden.unique_id declared,
-        or PromptServer has no node id to attach the readout text to."""
+        """A node that sends its readout needs io.Hidden.unique_id declared,
+        or the event has no node id for the frontend to match."""
         for node in READOUT_NODES:
             schema = node.define_schema()
             self.assertIn("UNIQUE_ID", [h.value for h in schema.hidden],
                           f"{node.__name__} does not declare Hidden.unique_id")
+
+    def test_every_node_has_a_help_page_covering_its_sockets(self):
+        """ComfyUI shows js/docs/<node_id>.md in its help panel."""
+        for node in NODES:
+            schema = node.define_schema()
+            page = ROOT / "js" / "docs" / f"{schema.node_id}.md"
+            with self.subTest(page=page.name):
+                text = page.read_text(encoding="utf-8")
+                documented = [line.split("`")[1] for line in text.splitlines()
+                              if line.startswith("| `")]
+                self.assertEqual(documented, [inp.id for inp in schema.inputs])
+                for output in schema.outputs:
+                    self.assertIn(f"- `{output.display_name}`:", text)
 
 
 class WidgetOrderDerivationTests(unittest.TestCase):
@@ -179,6 +193,26 @@ class NodeExecuteSmokeTests(unittest.TestCase):
         with mock.patch(f"{node.__module__}.send_resolved_event") as send:
             self._run(node, **kwargs)
         return send.call_args.kwargs
+
+    def test_every_node_sends_its_face_text(self):
+        for node, kwargs, expected in (
+            (StylebookStyle, {"mode": opt.MODE_PICK, "style": "Cyanotype"}, "Cyanotype\n"),
+            (StylebookArtist, {"mode": opt.MODE_PICK, "artist": "Ansel Adams"}, "Ansel Adams\n"),
+            (StylebookModifier, {"axis": "lighting"}, "(nothing applied yet)"),
+            (StylebookBlend, {}, "Blend:"),
+            (StylebookSheet, {"styles": "Cyanotype"}, "1 styles: Cyanotype"),
+        ):
+            with self.subTest(node.__name__):
+                self.assertTrue(
+                    self._event(node, **kwargs)["readout"].startswith(expected),
+                    self._event(node, **kwargs)["readout"])
+
+    def test_readout_text_puts_warnings_first_and_stays_short(self):
+        self.assertEqual(readout_text("A", "b", ["w1", "w2"]), "w1 | w2")
+        self.assertEqual(readout_text("A", "b"), "A\nb")
+        long = readout_text("A", "b" * 1000)
+        self.assertTrue(long.startswith("A\nb"))
+        self.assertEqual(len(long), READOUT_LIMIT)
 
     def test_pin_only_gets_what_this_node_picked(self):
         """Regression: a node that added nothing reported the upstream pick,
