@@ -800,8 +800,8 @@ MODIFIERS: dict[str, dict] = {
         "label": "CRT Phosphor",
         "axis": "finish",
         "aliases": ["phosphor bloom", "phosphor triads", "scanline glow"],
-        "tags": "glowing RGB phosphor triads lit under every bright area, phosphor bloom smearing the highlights outward, soft scanline falloff banding the image, a gentle bow easing the edges outward with slight geometric drift at the corners, glassy reflective sheen over the whole surface",
-        "prose": "finished in glowing phosphor: RGB triads lit under every bright area, bloom smearing the highlights outward, soft scanline falloff banding the image and a gentle bow easing the edges under a glassy sheen.",
+        "tags": "CRT video image, bold dark horizontal scan lines running evenly across the entire picture, visible fine red green and blue pixel pattern, glowing blurred highlights, slightly curved edges",
+        "prose": "displayed as a CRT video image: bold dark horizontal scan lines running evenly across the entire picture, a visible fine red, green and blue pixel pattern, glowing blurred highlights, slightly curved edges.",
         "negative": "flat panel sharpness, pixel-perfect geometry, matte uniform surface",
     },
     "crushed_blacks": {

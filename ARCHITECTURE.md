@@ -1117,7 +1117,7 @@ found a wording that works by describing the green tinge instead of the tubes.)
 ### A tile proves one model, on one subject (0.23.1)
 
 Tiles are Chroma renders of a person indoors. 0.23.1 rendered every modifier
-except `period_dress` on Krea 2 with a fox on a harbour dock, and rechecked
+except `period_dress` (done later) on Krea 2 with a fox on a harbour dock, and rechecked
 each rewrite on Chroma with both subjects. Most wordings carried over. The ones
 that did not were drawing a word literally, often on Chroma too once the
 subject changed:
@@ -1131,11 +1131,16 @@ subject changed:
 | "purple edge" | a purple sky | thin red and cyan fringes, "natural colour everywhere else" |
 | moire "ripples" | ripples in the sky and dock | "fine regular curved lines" over the whole image |
 | "a faded print" | a black and white photo | "natural colours still recognisable but washed pale" |
+| "glowing phosphor", "RGB triads" | coloured light projected on the person | "a CRT video image" with "dark horizontal scan lines" |
 
 A rewrite that wins on one model can lose on the other, as
-`high_saturation` and `inverted_negative` did, so those keep their shipped
-text. So does `dappled_shade`, which still paints spots on the subject on
-Krea 2; two rewrites were worse. Change a modifier only when it holds on both.
+`inverted_negative` did (a "full colour invert" inverts everything but the
+subject on Krea 2 and nothing on Chroma), so it keeps its shipped text. So do
+`high_saturation` (no wording tried moves Krea 2), `dappled_shade` (turns
+illustrated on Krea 2, but every rewrite lost the dapple on Chroma) and
+`vhs_artifacts` (a static band drawn as a white bar on Chroma).
+`period_dress`, checked on Krea 2 with a standing person, needed no change.
+Change a modifier only when it holds on both.
 
 ### Why a declared field beat an exemption map
 

@@ -46,7 +46,8 @@ the `.comfyignore` comment, which quoted a scanned pattern for no reason, and
 was Flagged on the other two alone: `os.environ.get` in `data/user_data.py` and
 `.bind(this)` in `js/stylebook_gallery.js`. Both are ordinary code and stay, so
 expect every release to need a review. The review request now asks for 0.23.1,
-published 2026-12-23, and withdraws 0.23.0.
+published 2026-12-23 and Flagged the same day on the same two, and withdraws
+0.23.0.
 Every version that became Active had been flagged first and was cleared by a
 reviewer.
 
