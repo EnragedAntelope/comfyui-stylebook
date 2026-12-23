@@ -9,9 +9,9 @@ import {
 } from "./stylebook_shared.js";
 
 /*
- * "Copy resolved prompt" and "Pin this pick" -- two context-menu items
- * driven by the `stylebook.resolved` event the backend sends alongside
- * the node-face readout (see stylebook_nodes/node_support.py).
+ * The node-face readout, plus "Copy resolved prompt" and "Pin this pick",
+ * two context-menu items. All three are driven by the `stylebook.resolved`
+ * event the backend sends (see stylebook_nodes/node_support.py).
  *
  * The node-face readout is capped at 300 characters and, for Style/
  * Artist/Modifier/Blend, has the user's own subject collapsed to a
@@ -151,6 +151,39 @@ function addMenuItems(node, options) {
   });
 }
 
+const READOUT_WIDGET = "stylebook_readout";
+const READOUT_HEIGHT = 92;
+
+/**
+ * Show *text* on the node face, in a widget of our own.
+ *
+ * ComfyUI's progress text did this until frontend 1.62.3 began removing it
+ * when the job ends. A DOM widget draws in the classic view and in Nodes 2.0.
+ * The first run creates it, after every declared widget, and it is never
+ * saved, so widgets_values keeps its positions.
+ */
+function showReadout(node, text) {
+  if (!text) return;
+  if (!node.__sbReadout) {
+    if (typeof node.addDOMWidget !== "function") return;
+    const element = document.createElement("div");
+    element.className = "stylebook-readout";
+    const widget = node.addDOMWidget(READOUT_WIDGET, READOUT_WIDGET, element, {
+      serialize: false,
+      hideOnZoom: false,
+      getMinHeight: () => READOUT_HEIGHT,
+      getMaxHeight: () => READOUT_HEIGHT,
+    });
+    // The option keeps it out of the queued prompt, this out of the save.
+    widget.serialize = false;
+    node.__sbReadout = element;
+    // Grow only: a height the user dragged stays.
+    const height = node.computeSize()[1];
+    if (node.size[1] < height) node.setSize([node.size[0], height]);
+  }
+  node.__sbReadout.textContent = text;
+}
+
 /**
  * Wire one node instance to the resolved-event stream and its own
  * right-click menu: an own instance property that calls the `inherited`
@@ -162,6 +195,11 @@ function setupReadoutNode(node) {
     const detail = event && event.detail;
     if (!detail || !isEventForNode(detail.node_id, node)) return;
     node.__sbResolved = detail;
+    try {
+      showReadout(node, detail.readout);
+    } catch (error) {
+      warn("could not show the readout", error);
+    }
   };
   api.addEventListener(EVENT_NAME, handler);
 

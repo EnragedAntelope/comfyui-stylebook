@@ -402,12 +402,16 @@ STYLE_SUBJECT = {
     "muppets": "a single character, front-facing, waist-up, centred",
     "marble_statue": "a single standing figure of a fully clothed person, "
                      "front-facing, centred",
-    "porcelain_figurine": "a single standing figure of a fully clothed "
-                          "person, front-facing, centred",
+    "porcelain_figurine": "a single standing figure of a woman with "
+                          "pinned-up hair in a long ruffled gown, "
+                          "front-facing, centred",
     "carved_wood_figure": "a single standing figure of a fully clothed "
                           "person, front-facing, centred",
     "plush_toy": "a single figure of a person, seated, front-facing, centred",
     "balloon_twist_sculpture": "a small dog, standing, three-quarter view",
+    # "A character" came back as Goku; a described person keeps their own look.
+    "dragon_ball_toriyama": "a young woman with short hair in a jacket and "
+                            "scarf, front-facing, centred, waist-up",
     # Character animation looks: the category's "rendered figure on a
     # ground plane" came back as a faceless mannequin.
     "pixar_3d_animation": "a fully clothed person standing, front-facing, "

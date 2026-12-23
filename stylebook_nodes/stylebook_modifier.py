@@ -15,7 +15,7 @@ from __future__ import annotations
 try:
     from ..data.modifiers import AXES, MODIFIERS, MODIFIERS_BY_AXIS, get_modifier
     from . import schema_options as opt
-    from .node_support import own_pick, report, send_resolved_event, show_readout
+    from .node_support import own_pick, readout_text, report, send_resolved_event
     from .stylebook_core import (
         dump_chain, get_blocked_axes, parse_chain, readout_detail,
         render_negative, render_prompt, resolve_meta, resolved_summary,
@@ -24,7 +24,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.modifiers import AXES, MODIFIERS, MODIFIERS_BY_AXIS, get_modifier
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import own_pick, report, send_resolved_event, show_readout
+    from stylebook_nodes.node_support import own_pick, readout_text, report, send_resolved_event
     from stylebook_nodes.stylebook_core import (
         dump_chain, get_blocked_axes, parse_chain, readout_detail,
         render_negative, render_prompt, resolve_meta, resolved_summary,
@@ -226,12 +226,6 @@ if _COMFY_AVAILABLE:
             meta = resolve_meta(chain)
             subject = chain["_meta"].get("user_prompt", "")
             prompt = render_prompt(chain, meta, subject)
-            show_readout(
-                cls.hidden.unique_id,
-                resolved_summary(chain),
-                readout_detail(chain, meta, subject),
-                warnings,
-            )
             on_axis = next(
                 (m for m in chain.get("modifiers", []) if m.get("axis") == axis),
                 None,
@@ -239,6 +233,11 @@ if _COMFY_AVAILABLE:
             send_resolved_event(
                 cls.hidden.unique_id,
                 prompt,
+                readout=readout_text(
+                    resolved_summary(chain),
+                    readout_detail(chain, meta, subject),
+                    warnings,
+                ),
                 modifier=own_pick(on_axis, MODIFIERS),
                 axis=axis,
                 cycle_pool_size=len(MODIFIERS_BY_AXIS.get(axis, [])),

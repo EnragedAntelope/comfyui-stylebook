@@ -33,8 +33,9 @@ js/
   stylebook_data.json     Generated. The corpus, fetched on first picker open.
   stylebook_shared.js     Helpers shared by every frontend module below.
   stylebook_gallery.js    Hand-written frontend. The generator never touches it.
-  stylebook_readout.js    "Copy resolved prompt" / "Pin this pick" menu items.
+  stylebook_readout.js    The node-face readout, "Copy resolved prompt" / "Pin this pick".
   stylebook_gallery.css   Themed against ComfyUI's CSS custom properties.
+  docs/                   One help page per node, named <node_id>.md. ComfyUI shows them.
   previews/               Sprite atlases plus index.json, served statically.
 previews/
   src/                    Full-size renders (gitignored, rebuildable).
@@ -531,6 +532,11 @@ frontend changes in a browser and measure the DOM.
 - **Hide a widget with the type swap AND `widget.hidden = true`.** The
   type swap alone is ignored by newer frontends, which leaves a trailing
   hidden widget still painted.
+- **Save `options.hidden` before writing `hidden`.** On frontend 1.62.3
+  they are one flag. Saving it afterwards stored our own `true`, so a mode
+  switch hid widgets that never came back, in classic and Nodes 2.0 alike.
+- **Do not rely on `onDrawForeground` to notice a change.** Nodes 2.0 never
+  calls it. A loaded or pasted node is synced from `onConfigure`.
 - **Restore `computeSize` with `delete`, never by reassigning.** Most
   widgets have no own `computeSize` and use LiteGraph's default, so the
   saved value is `undefined`; assigning it back leaves the zero-size stub
@@ -557,7 +563,14 @@ Every node shows two lines on its own face: `stylebook_core.resolved_summary`
 (a short "Style · Artist · Modifier (axis)" line, never truncated) and
 `readout_detail` (the rendered style/artist/modifier text, with the user's
 own subject collapsed to a literal `[subject]` marker). Both are built in
-`node_support.show_readout`.
+`node_support.readout_text`.
+
+The text travels in the `stylebook.resolved` event as `readout`, and
+`js/stylebook_readout.js` shows it in a DOM widget of our own. It used to go
+through `send_progress_text`, but that is a progress message, and frontend
+1.62.3 removes it when the job finishes, in classic and Nodes 2.0. A DOM
+widget draws in both. The first run creates it, so it always sits after the
+declared widgets, and it is left out of both the save and the queued prompt.
 
 This replaced a single-line readout that showed the rendered prompt
 truncated from the front. With `placement=append` (the default) the
@@ -572,7 +585,7 @@ of the prompt this node is actually responsible for, which is also the
 part worth spending the truncation budget on.
 
 Alongside the readout, `node_support.send_resolved_event` sends a
-`stylebook.resolved` PromptServer event: `{node_id, prompt, style, artist,
+`stylebook.resolved` PromptServer event: `{node_id, prompt, readout, style, artist,
 modifier, axis, styles, cycle_pool_size}`, with `prompt` full and untruncated. `js/stylebook_readout.js`
 listens for it and adds two context-menu items:
 
@@ -1083,8 +1096,32 @@ construction. `teal_orange` renders better than its shipped tile now that
 investigation had concluded was load-bearing — survived the swap to
 "midtones" with its tile intact. That falsifies the strong reading of
 that lesson. The weaker reading still holds, and `fluorescent_overhead`
-is its evidence: two body-free rewrites both rendered worse, so it was
-reverted to shipped text rather than kept for the principle's sake.
+was its evidence: two body-free rewrites both rendered worse, so it was
+reverted to shipped text rather than kept for the principle's sake. (0.23.1
+found a wording that works by describing the green tinge instead of the tubes.)
+
+### A tile proves one model, on one subject (0.23.1)
+
+Tiles are Chroma renders of a person indoors. 0.23.1 rendered every modifier
+except `period_dress` on Krea 2 with a fox on a harbour dock, and rechecked
+each rewrite on Chroma with both subjects. Most wordings carried over. The ones
+that did not were drawing a word literally, often on Chroma too once the
+subject changed:
+
+| Wording | What was drawn | What works |
+|---|---|---|
+| lens "ghosts" | translucent people | "soft translucent coloured discs" |
+| "a large studio softbox" | the lamp and its stand | "a broad diffused key" |
+| "overhead fluorescent tubes" | a tube hanging in the sky | "a slight green tinge", light "from directly above" |
+| "gilded detailing", "ornament" | a decorative border | the painting manner and its palette |
+| "purple edge" | a purple sky | thin red and cyan fringes, "natural colour everywhere else" |
+| moire "ripples" | ripples in the sky and dock | "fine regular curved lines" over the whole image |
+| "a faded print" | a black and white photo | "natural colours still recognisable but washed pale" |
+
+A rewrite that wins on one model can lose on the other, as
+`high_saturation` and `inverted_negative` did, so those keep their shipped
+text. So does `dappled_shade`, which still paints spots on the subject on
+Krea 2; two rewrites were worse. Change a modifier only when it holds on both.
 
 ### Why a declared field beat an exemption map
 
@@ -1272,11 +1309,12 @@ style"), the subject came back as the subject.
 The exception is a franchise whose look *is* its character design — The
 Simpsons, South Park, the Muppets, LEGO, Funko Pop. Strip the name and
 nothing distinguishes the look, so those keep it and accept that the tile
-shows a house-style character. Dragon Ball is the honest limit: its tile
-draws Goku whether the prose names the franchise, the creator or neither,
-because "angular spiky silhouettes, compact muscular proportions" *is*
-Goku. It ships because that is also what people pick it for; the user's
-own subject steers harder than the category's placeholder one.
+shows a house-style character. Dragon Ball was
+thought to be the limit: with the category's "a character" its tile drew
+Goku whether the prose named the franchise, the creator or neither. The
+subject was the cause, not the prose. A described person ("a young woman
+with short hair in a jacket and scarf") keeps their own look, so the tile
+has its own `STYLE_SUBJECT`.
 
 Three candidates were dropped rather than shipped weak (Attack on Titan,
 Jujutsu Kaisen, Hellboy — each failed three wordings) and one because it
