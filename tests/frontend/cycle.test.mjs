@@ -10,13 +10,10 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { installDom } from "./dom.mjs";
-import { makeGraphTree, makeNode } from "./fake_node.mjs";
-import { api, __dispatch } from "./stubs/api.js";
+import { makeNode } from "./fake_node.mjs";
 import { widgetsByName } from "../../js/stylebook_shared.js";
 
 installDom();
-
-const EVENT_NAME = "stylebook.resolved";
 
 let app;
 
@@ -88,14 +85,20 @@ function cycleNode(ext, properties = { stylebook_auto_advance: true }) {
   return ext.nodeCreated(node).then(() => ({ node, widgets }));
 }
 
+/** What stylebook_readout.js keeps from a run made with the current filter. */
+function reportPool(node, size) {
+  const widgets = widgetsByName(node);
+  node.__sbResolved = {
+    cycle_pool: { size, category: widgets.category.value, tag_filter: widgets.tag_filter.value },
+  };
+}
+
 test("a queued run steps cycle_index by one and wraps at the reported pool size", async () => {
   const ext = app.__getExtension("stylebook.cycle");
   const { node, widgets } = await cycleNode(ext);
   const cycleWidget = widgets["cycle_index"];
 
-  // The backend reports the pool once, on the first run.
-  __dispatch(EVENT_NAME, { node_id: node.id, cycle_pool_size: 3 });
-  assert.equal(cycleWidget.value, 0, "the event alone must not advance");
+  reportPool(node, 3);
 
   // Pool of 3: 0 -> 1 -> 2 -> 0 (wrap).
   cycleWidget.afterQueued();
@@ -121,7 +124,7 @@ test("a batch of N queued items walks N consecutive entries", async () => {
   assert.equal(cycleWidget.value, 4);
 });
 
-test("before any event the index counts up and wraps at the widget ceiling", async () => {
+test("before any run the index counts up and wraps at the widget ceiling", async () => {
   const ext = app.__getExtension("stylebook.cycle");
   const { widgets } = await cycleNode(ext);
   const cycleWidget = widgets["cycle_index"];
@@ -150,44 +153,55 @@ test("the advance does nothing when the toggle is off, the mode is not Cycle, or
   assert.equal(muted.widgets["cycle_index"].value, 0, "a muted node must not advance");
 });
 
-test("pool events for other nodes are ignored, and a pool of 1 never advances", async () => {
+test("a pool of 1 never advances", async () => {
   const ext = app.__getExtension("stylebook.cycle");
   const { node, widgets } = await cycleNode(ext);
+  reportPool(node, 1);
+  widgets["cycle_index"].afterQueued();
+  assert.equal(widgets["cycle_index"].value, 0);
+});
+
+test("a pool size reported for another filter is not wrapped at", async () => {
+  // Regression: after a run on a category of 3, a batch on a larger one
+  // queued 0, 1, 2, 0, 1, 2.
+  const ext = app.__getExtension("stylebook.cycle");
+  const { node, widgets } = await cycleNode(ext);
+  reportPool(node, 3);
+  widgets.tag_filter.value = "ink";
+  for (let i = 0; i < 4; i += 1) widgets["cycle_index"].afterQueued();
+  assert.equal(widgets["cycle_index"].value, 4);
+});
+
+// --- the marker ---------------------------------------------------------------
+
+function toggle(node) {
+  const options = [];
+  node.getExtraMenuOptions({}, options);
+  options.find((o) => o.content.startsWith("Auto-advance cycle:")).callback();
+}
+
+test("the cycle_index label says when it advances on its own", async () => {
+  const ext = app.__getExtension("stylebook.cycle");
+  const { node, widgets } = await cycleNode(ext, {});
   const cycleWidget = widgets["cycle_index"];
-
-  // Another node's pool of 1 must not freeze this one.
-  __dispatch(EVENT_NAME, { node_id: "other-node", cycle_pool_size: 1 });
-  cycleWidget.afterQueued();
-  assert.equal(cycleWidget.value, 1, "other node's event ignored");
-
-  cycleWidget.value = 0;
-  __dispatch(EVENT_NAME, { node_id: node.id, cycle_pool_size: 1 });
-  cycleWidget.afterQueued();
-  assert.equal(cycleWidget.value, 0, "pool of 1 never advances");
+  assert.equal(cycleWidget.label, "cycle_index (auto)");
+  toggle(node);
+  assert.equal(cycleWidget.label, "cycle_index");
+  toggle(node);
+  assert.equal(cycleWidget.label, "cycle_index (auto)");
 });
 
-test("a numeric node id matches the event's string id", async () => {
+test("a loaded node shows its saved toggle, and a renamed widget keeps its name", async () => {
   const ext = app.__getExtension("stylebook.cycle");
-  const node = makeNode("StylebookStyle", 7);
-  node.properties = { stylebook_auto_advance: true };
-  const widgets = widgetsByName(node);
-  widgets["mode"].value = "Cycle";
-  await ext.nodeCreated(node);
-  __dispatch(EVENT_NAME, { node_id: "7", cycle_pool_size: 2 });
-  widgets["cycle_index"].afterQueued();
-  widgets["cycle_index"].afterQueued();
-  assert.equal(widgets["cycle_index"].value, 0, "pool of 2 wraps after two steps");
-});
-
-test("a node inside a subgraph takes its pool size from its execution id", async () => {
-  const ext = app.__getExtension("stylebook.cycle");
-  const tree = makeGraphTree(["12"]);
-  const { node, widgets } = await cycleNode(ext);
-  tree.place(node, tree.subgraphs["12"]);
-  __dispatch(EVENT_NAME, { node_id: `12:${node.id}`, cycle_pool_size: 2 });
-  widgets["cycle_index"].afterQueued();
-  widgets["cycle_index"].afterQueued();
-  assert.equal(widgets["cycle_index"].value, 0, "pool of 2 wraps after two steps");
+  const { node, widgets } = await cycleNode(ext, {});
+  const cycleWidget = widgets["cycle_index"];
+  node.properties = { stylebook_auto_advance: false };
+  cycleWidget.label = "position (auto)";
+  node.onConfigure({});
+  assert.equal(cycleWidget.label, "position");
+  toggle(node);
+  node.onConfigure({});
+  assert.equal(cycleWidget.label, "position (auto)", "the mark was added twice");
 });
 
 test("an existing afterQueued on the widget still runs", async () => {

@@ -15,7 +15,7 @@ from __future__ import annotations
 try:
     from ..data.modifiers import AXES, MODIFIERS, MODIFIERS_BY_AXIS, get_modifier
     from . import schema_options as opt
-    from .node_support import own_pick, readout_text, report, send_resolved_event
+    from .node_support import own_pick, readout_text, report, resolved_ui
     from .stylebook_core import (
         dump_chain, get_blocked_axes, parse_chain, readout_detail,
         render_negative, render_prompt, resolve_meta, resolved_summary,
@@ -24,7 +24,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.modifiers import AXES, MODIFIERS, MODIFIERS_BY_AXIS, get_modifier
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import own_pick, readout_text, report, send_resolved_event
+    from stylebook_nodes.node_support import own_pick, readout_text, report, resolved_ui
     from stylebook_nodes.stylebook_core import (
         dump_chain, get_blocked_axes, parse_chain, readout_detail,
         render_negative, render_prompt, resolve_meta, resolved_summary,
@@ -200,7 +200,7 @@ if _COMFY_AVAILABLE:
                     io.String.Output(display_name="negative"),
                     io.Custom(opt.CHAIN_TYPE).Output(display_name="style_chain"),
                 ],
-                hidden=[io.Hidden.unique_id],
+                has_intermediate_output=True,
             )
 
         @classmethod
@@ -230,8 +230,7 @@ if _COMFY_AVAILABLE:
                 (m for m in chain.get("modifiers", []) if m.get("axis") == axis),
                 None,
             )
-            send_resolved_event(
-                cls.hidden.unique_id,
+            ui = resolved_ui(
                 prompt,
                 readout=readout_text(
                     resolved_summary(chain),
@@ -240,6 +239,6 @@ if _COMFY_AVAILABLE:
                 ),
                 modifier=own_pick(on_axis, MODIFIERS),
                 axis=axis,
-                cycle_pool_size=len(MODIFIERS_BY_AXIS.get(axis, [])),
+                cycle_pool={"size": len(MODIFIERS_BY_AXIS.get(axis, [])), "axis": axis},
             )
-            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain))
+            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain), ui=ui)

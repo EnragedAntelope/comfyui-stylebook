@@ -14,7 +14,7 @@ from __future__ import annotations
 try:
     from ..data.artists import ARTISTS, get_artist
     from . import schema_options as opt
-    from .node_support import own_pick, readout_text, report, send_resolved_event
+    from .node_support import own_pick, readout_text, report, resolved_ui
     from .stylebook_core import (
         ARTIST_MAX, ARTIST_WARN_THRESHOLD, cycle_artist_id, dump_chain,
         filter_artist_pool, parse_chain, random_artist_id, readout_detail,
@@ -23,7 +23,7 @@ try:
 except ImportError:  # pragma: no cover - standalone/test context
     from data.artists import ARTISTS, get_artist
     from stylebook_nodes import schema_options as opt
-    from stylebook_nodes.node_support import own_pick, readout_text, report, send_resolved_event
+    from stylebook_nodes.node_support import own_pick, readout_text, report, resolved_ui
     from stylebook_nodes.stylebook_core import (
         ARTIST_MAX, ARTIST_WARN_THRESHOLD, cycle_artist_id, dump_chain,
         filter_artist_pool, parse_chain, random_artist_id, readout_detail,
@@ -239,7 +239,7 @@ if _COMFY_AVAILABLE:
                     io.String.Output(display_name="negative"),
                     io.Custom(opt.CHAIN_TYPE).Output(display_name="style_chain"),
                 ],
-                hidden=[io.Hidden.unique_id],
+                has_intermediate_output=True,
             )
 
         @classmethod
@@ -270,8 +270,7 @@ if _COMFY_AVAILABLE:
             subject = chain["_meta"].get("user_prompt", "")
             prompt = render_prompt(chain, meta, subject)
             artists = chain.get("artists", [])
-            send_resolved_event(
-                cls.hidden.unique_id,
+            ui = resolved_ui(
                 prompt,
                 readout=readout_text(
                     resolved_summary(chain),
@@ -279,6 +278,10 @@ if _COMFY_AVAILABLE:
                     warnings,
                 ),
                 artist=own_pick(artists[-1], ARTISTS) if artists else None,
-                cycle_pool_size=len(filter_artist_pool(opt.artist_category_id(category), tag_filter)),
+                cycle_pool={
+                    "size": len(filter_artist_pool(opt.artist_category_id(category), tag_filter)),
+                    "category": category,
+                    "tag_filter": tag_filter,
+                },
             )
-            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain))
+            return io.NodeOutput(prompt, render_negative(chain), dump_chain(chain), ui=ui)

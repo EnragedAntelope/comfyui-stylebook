@@ -1,22 +1,20 @@
 /**
  * Frontend tests for js/stylebook_readout.js: the "Copy resolved prompt"
- * and "Pin this pick" context-menu items driven by the backend's
- * `stylebook.resolved` event.
+ * and "Pin this pick" context-menu items and the node-face readout, all
+ * driven by the `ui` output each node returns.
  */
 
 import { test, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { installDom, resetDom } from "./dom.mjs";
-import { makeGraphTree, makeNode } from "./fake_node.mjs";
+import { makeNode } from "./fake_node.mjs";
 
 installDom();
 
 let app;
-let apiStub;
 
 before(async () => {
   app = await import("./stubs/app.js");
-  apiStub = await import("./stubs/api.js");
   if (!app.__getExtension("stylebook.readout")) {
     await import("../../js/stylebook_readout.js");
   }
@@ -24,13 +22,17 @@ before(async () => {
 
 beforeEach(() => {
   resetDom();
-  apiStub.__reset();
 });
 
 async function setUp(comfyClass, id = "1") {
   const node = makeNode(comfyClass, id);
   await app.__getExtension("stylebook.readout").nodeCreated(node);
   return node;
+}
+
+/** What ComfyUI calls on a node when it ran, or replayed from the cache. */
+function run(node, resolved) {
+  node.onExecuted({ stylebook: [JSON.stringify(resolved)] });
 }
 
 function menuFor(node) {
@@ -66,9 +68,9 @@ for (const comfyClass of ALL_NODES) {
   });
 }
 
-// --- disabled before any event arrives --------------------------------------
+// --- disabled before the first run -----------------------------------------
 
-test("before any event, Copy and Pin are both disabled with a clear label", async () => {
+test("before any run, Copy and Pin are both disabled with a clear label", async () => {
   const node = await setUp("StylebookStyle");
   const options = menuFor(node);
   const copy = find(options, "Copy resolved prompt");
@@ -79,26 +81,15 @@ test("before any event, Copy and Pin are both disabled with a clear label", asyn
   assert.match(pin.content, /not run yet/);
 });
 
-// --- event routing by node id ------------------------------------------------
+// --- output handling ----------------------------------------------------------
 
-test("an event for a different node id does not update this node", async () => {
-  const node = await setUp("StylebookStyle", "42");
-  apiStub.__dispatch("stylebook.resolved", {
-    node_id: "99",
-    prompt: "a prompt that belongs to node 99",
-    style: "Cyanotype",
-  });
-  const copy = find(menuFor(node), "Copy resolved prompt");
-  assert.equal(copy.disabled, true, "an event for another node must not enable this one");
-});
+function copyEnabled(node) {
+  return !find(menuFor(node), "Copy resolved prompt").disabled;
+}
 
-test("an event matching this node's id enables Copy and Pin", async () => {
-  const node = await setUp("StylebookStyle", "7");
-  apiStub.__dispatch("stylebook.resolved", {
-    node_id: "7",
-    prompt: "Rendered as a cyanotype print in Prussian blue.",
-    style: "Cyanotype",
-  });
+test("a run enables Copy and Pin", async () => {
+  const node = await setUp("StylebookStyle");
+  run(node, { prompt: "Rendered as a cyanotype print.", style: "Cyanotype" });
   const options = menuFor(node);
   const copy = find(options, "Copy resolved prompt");
   const pin = find(options, "Pin this pick");
@@ -108,42 +99,47 @@ test("an event matching this node's id enables Copy and Pin", async () => {
   assert.equal(pin.content, "Pin this pick");
 });
 
-// --- subgraph execution ids ("12:5") ----------------------------------------
-
-function copyEnabled(node) {
-  return !find(menuFor(node), "Copy resolved prompt").disabled;
-}
-
-test("a node inside a subgraph is reached by its execution id", async () => {
-  const tree = makeGraphTree(["12"]);
-  const node = tree.place(await setUp("StylebookStyle", "5"), tree.subgraphs["12"]);
-  apiStub.__dispatch("stylebook.resolved", { node_id: "12:5", prompt: "...", style: "Cyanotype" });
-  assert.equal(copyEnabled(node), true, "the inner node never matched its execution id");
+test("a list input runs the node several times and the last run is shown", async () => {
+  const node = await setUp("StylebookStyle");
+  node.onExecuted({ stylebook: ['{"readout":"A"}', '{"readout":"B"}'] });
+  assert.equal(node.widgets.at(-1).element.textContent, "B");
 });
 
-test("an execution id reaches only the node at that path, not a same-numbered node elsewhere", async () => {
-  const tree = makeGraphTree(["12", "14"]);
-  const otherSubgraph = tree.place(await setUp("StylebookStyle", "5"), tree.subgraphs["14"]);
-  const topLevel = tree.place(await setUp("StylebookStyle", "5"), tree.root);
-  apiStub.__dispatch("stylebook.resolved", { node_id: "12:5", prompt: "...", style: "Cyanotype" });
-  assert.equal(copyEnabled(otherSubgraph), false, "node 5 in subgraph 14 took subgraph 12's event");
-  assert.equal(copyEnabled(topLevel), false, "top-level node 5 took subgraph 12's event");
+test("an output without our payload keeps the last readout and calls the inherited handler", async () => {
+  const node = makeNode("StylebookStyle");
+  const seen = [];
+  node.onExecuted = (output) => seen.push(output);
+  await app.__getExtension("stylebook.readout").nodeCreated(node);
+  run(node, { prompt: "a", readout: "A" });
+  node.onExecuted(null);
+  node.onExecuted({ text: ["x"] });
+  assert.equal(node.widgets.at(-1).element.textContent, "A");
+  assert.equal(seen.length, 3);
 });
 
-test("a node inside a subgraph ignores a top-level node's plain id", async () => {
-  const tree = makeGraphTree(["12"]);
-  const inner = tree.place(await setUp("StylebookStyle", "5"), tree.subgraphs["12"]);
-  const topLevel = tree.place(await setUp("StylebookStyle", "5"), tree.root);
-  apiStub.__dispatch("stylebook.resolved", { node_id: "5", prompt: "...", style: "Cyanotype" });
-  assert.equal(copyEnabled(topLevel), true);
-  assert.equal(copyEnabled(inner), false, "the inner node took the top-level node's event");
-});
-
-test("an execution id through a host that is not a subgraph matches nothing", async () => {
-  const tree = makeGraphTree(["12"]);
-  const node = tree.place(await setUp("StylebookStyle", "5"), tree.subgraphs["12"]);
-  apiStub.__dispatch("stylebook.resolved", { node_id: "99:5", prompt: "...", style: "Cyanotype" });
-  assert.equal(copyEnabled(node), false);
+test("outputs ComfyUI restores reach the node each locator names", async () => {
+  // Returning to a workflow tab rebuilds the nodes and never calls onExecuted.
+  const rootNode = await setUp("StylebookStyle", "5");
+  const inner = await setUp("StylebookStyle", "5");
+  const foreign = { comfyClass: "SomeOtherPack" };
+  const graphOf = (nodes) => ({ getNodeById: (id) => nodes[id] ?? null });
+  app.app.rootGraph = {
+    ...graphOf({ 5: rootNode, 6: foreign }),
+    subgraphs: new Map([["uuid-1", graphOf({ 5: inner })]]),
+  };
+  const output = (readout) => ({ stylebook: [JSON.stringify({ prompt: readout, readout })] });
+  app.__getExtension("stylebook.readout").onNodeOutputsUpdated({
+    "5": output("root"),
+    "6": output("not ours"),
+    "7": output("deleted node"),
+    "8": { images: [] },
+    "uuid-1:5": output("inner"),
+    "uuid-2:5": output("deleted subgraph"),
+  });
+  delete app.app.rootGraph;
+  assert.equal(rootNode.widgets.at(-1).element.textContent, "root");
+  assert.equal(inner.widgets.at(-1).element.textContent, "inner");
+  assert.equal(copyEnabled(inner), true);
 });
 
 // --- the node-face readout ----------------------------------------------------
@@ -154,10 +150,10 @@ for (const comfyClass of ALL_NODES) {
     const declared = node.widgets.map((w) => w.name);
     node.computeSize = () => [140, 300];
 
-    apiStub.__dispatch("stylebook.resolved", { node_id: "7", prompt: "...", readout: "Cyanotype" });
+    run(node, { prompt: "...", readout: "Cyanotype" });
     assert.equal(node.size[1], 300, "the node did not grow to fit the readout");
     node.setSize([140, 500]);
-    apiStub.__dispatch("stylebook.resolved", { node_id: "7", prompt: "...", readout: "Risograph" });
+    run(node, { prompt: "...", readout: "Risograph" });
 
     assert.deepEqual(node.widgets.map((w) => w.name), [...declared, "stylebook_readout"]);
     const widget = node.widgets.at(-1);
@@ -171,16 +167,16 @@ for (const comfyClass of ALL_NODES) {
 test("a frontend without addDOMWidget still gets Copy and Pin", async () => {
   const node = await setUp("StylebookStyle", "7");
   delete node.addDOMWidget;
-  apiStub.__dispatch("stylebook.resolved", { node_id: "7", prompt: "p", style: "Cyanotype", readout: "Cyanotype" });
+  run(node, { prompt: "p", style: "Cyanotype", readout: "Cyanotype" });
   assert.equal(find(menuFor(node), "Pin this pick").disabled, false);
 });
 
 // --- Copy puts the full untruncated prompt on the clipboard -----------------
 
-test("Copy resolved prompt writes the full prompt from the event, not the truncated node-face readout", async () => {
+test("Copy resolved prompt writes the full prompt, not the truncated node-face readout", async () => {
   const node = await setUp("StylebookStyle", "3");
   const fullPrompt = "x".repeat(500); // longer than the 300-char node-face cap
-  apiStub.__dispatch("stylebook.resolved", { node_id: "3", prompt: fullPrompt, style: "Cyanotype" });
+  run(node, { prompt: fullPrompt, style: "Cyanotype" });
 
   const written = [];
   Object.defineProperty(globalThis, "navigator", {
@@ -199,7 +195,7 @@ test("Copy resolved prompt writes the full prompt from the event, not the trunca
 
 test("StylebookStyle: Pin this pick sets mode to Pick and writes the resolved style label", async () => {
   const node = await setUp("StylebookStyle", "5");
-  apiStub.__dispatch("stylebook.resolved", { node_id: "5", prompt: "...", style: "Ligne Claire" });
+  run(node, { prompt: "...", style: "Ligne Claire" });
 
   const pin = find(menuFor(node), "Pin this pick");
   pin.callback();
@@ -212,8 +208,7 @@ test("StylebookStyle: Pin this pick sets mode to Pick and writes the resolved st
 
 test("StylebookModifier: Pin this pick sets axis before writing the modifier value", async () => {
   const node = await setUp("StylebookModifier", "6");
-  apiStub.__dispatch("stylebook.resolved", {
-    node_id: "6",
+  run(node, {
     prompt: "...",
     modifier: "Blue Hour",
     axis: "lighting",
@@ -232,8 +227,7 @@ test("StylebookModifier: Pin this pick sets axis before writing the modifier val
 
 test("StylebookSheet: Pin this pick writes the drawn styles into the styles box", async () => {
   const node = await setUp("StylebookSheet", "7");
-  apiStub.__dispatch("stylebook.resolved", {
-    node_id: "7",
+  run(node, {
     prompt: "one\ntwo",
     styles: "Cyanotype\nLigne Claire",
   });
@@ -243,17 +237,6 @@ test("StylebookSheet: Pin this pick writes the drawn styles into the styles box"
 
   const styles = node.widgets.find((w) => w.name === "styles");
   assert.equal(styles.value, "Cyanotype\nLigne Claire");
-});
-
-// --- onRemoved unsubscribes, closing the listener leak ----------------------
-
-test("onRemoved unsubscribes: an event after removal no longer reaches this node", async () => {
-  const node = await setUp("StylebookStyle", "8");
-  node.onRemoved();
-
-  apiStub.__dispatch("stylebook.resolved", { node_id: "8", prompt: "should be ignored", style: "X" });
-  const copy = find(menuFor(node), "Copy resolved prompt");
-  assert.equal(copy.disabled, true, "a removed node must not still be listening");
 });
 
 // --- composes with another pack's getExtraMenuOptions (Manager's recreate) ----

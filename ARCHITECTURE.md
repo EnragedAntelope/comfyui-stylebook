@@ -20,7 +20,7 @@ data/
 stylebook_nodes/
   stylebook_core.py       The engine. Pure functions, no ComfyUI import.
   schema_options.py       Dropdown option lists, sentinels, defaults, WIDGET_ORDER.
-  node_support.py         Node-face readout and the stylebook.resolved event.
+  node_support.py         Node-face readout text and the ui output that carries it.
   routes.py                /stylebook/user_data HTTP route (needs server/aiohttp).
   user_data_payload.py    That route's payload shape. No ComfyUI import.
   stylebook_style.py      Style node   - exclusive medium axis.
@@ -536,7 +536,8 @@ frontend changes in a browser and measure the DOM.
   they are one flag. Saving it afterwards stored our own `true`, so a mode
   switch hid widgets that never came back, in classic and Nodes 2.0 alike.
 - **Do not rely on `onDrawForeground` to notice a change.** Nodes 2.0 never
-  calls it. A loaded or pasted node is synced from `onConfigure`.
+  calls it, nor draws what it paints. A loaded or pasted node is synced from
+  `onConfigure`, and state worth showing goes in a widget or its label.
 - **Restore `computeSize` with `delete`, never by reassigning.** Most
   widgets have no own `computeSize` and use LiteGraph's default, so the
   saved value is `undefined`; assigning it back leaves the zero-size stub
@@ -557,7 +558,7 @@ frontend changes in a browser and measure the DOM.
   by one from there. Set
   `widget.serialize = false` on the widget itself as well.
 
-## The node-face readout and `stylebook.resolved`
+## The node-face readout and the `ui` output
 
 Every node shows two lines on its own face: `stylebook_core.resolved_summary`
 (a short "Style · Artist · Modifier (axis)" line, never truncated) and
@@ -565,7 +566,7 @@ Every node shows two lines on its own face: `stylebook_core.resolved_summary`
 own subject collapsed to a literal `[subject]` marker). Both are built in
 `node_support.readout_text`.
 
-The text travels in the `stylebook.resolved` event as `readout`, and
+The text travels in the node's `ui` output as `readout`, and
 `js/stylebook_readout.js` shows it in a DOM widget of our own. It used to go
 through `send_progress_text`, but that is a progress message, and frontend
 1.62.3 removes it when the job finishes, in classic and Nodes 2.0. A DOM
@@ -584,13 +585,13 @@ the style/artist/modifier text with no half-sentence around it — the part
 of the prompt this node is actually responsible for, which is also the
 part worth spending the truncation budget on.
 
-Alongside the readout, `node_support.send_resolved_event` sends a
-`stylebook.resolved` PromptServer event: `{node_id, prompt, readout, style, artist,
-modifier, axis, styles, cycle_pool_size}`, with `prompt` full and untruncated. `js/stylebook_readout.js`
-listens for it and adds two context-menu items:
+`node_support.resolved_ui` builds that output: one record under the key
+`stylebook` with `prompt` (full and untruncated), `readout`, `style`, `artist`,
+`modifier`, `axis`, `styles` and `cycle_pool`. `js/stylebook_readout.js` reads it
+in `onExecuted` and adds two context-menu items:
 
 - **Copy resolved prompt**, on all five nodes: the clipboard gets `prompt`
-  from the event, not the capped node-face text.
+  from the output, not the capped node-face text.
 - **Pin this pick**, on Style/Artist/Modifier/Sheet: writes the resolved
   label into that node's own pick widget (plus `axis` on Modifier) and
   flips `mode` to Pick. On Sheet it writes `styles`, the drawn labels one
@@ -599,21 +600,27 @@ listens for it and adds two context-menu items:
   edited. Blend's style is a synthetic merged composite with no widget to
   write back to, so it gets Copy, not Pin.
 
-A listener is registered per node instance and unsubscribed from
-`node.onRemoved` (chained the same way `getExtraMenuOptions` is, below).
-Skipping that is a real, if slow, memory leak: every node ever created
-would keep a live `api` listener forever, even after being deleted from
-the graph.
+**Why an output and not an event.** Up to 0.23.1 this was a
+`stylebook.resolved` event sent through `PromptServer.send_sync`. It had two
+faults. It went to every open browser window, so a same-numbered node in
+another workflow showed this one's readout, and Copy and Pin took its prompt.
+And a cached node never runs, so after a browser reload it sent nothing.
+ComfyUI caches a `ui` output with the node, sends it only to the window that
+queued the job, and finds the node itself, inside a subgraph too.
+`has_intermediate_output` in the schema makes it send the cached copy again at
+the end of a run that skipped the node, without making it an output node. It
+does so only when the run succeeds.
 
-The event's `node_id` is the **execution id**, not `node.id`: inside a
-subgraph it is a colon path (`12:5` is node 5 inside subgraph node 12), so a
-plain id comparison never matched there and Copy, Pin and the Cycle pool size
-were dead inside subgraphs before 0.17.1. Both listeners route through
-`isEventForNode` in `js/stylebook_shared.js`, which walks the path from the
-root graph the way the frontend's own `getNodeByExecutionId` does
-(`getNodeById`, then the host's `.subgraph`) and checks it lands on this
-node's graph, so a same-numbered node in another graph is never matched.
-Instances of one subgraph share their inner nodes, so the last run wins.
+ComfyUI also stores outputs per workflow. When the user returns to a workflow
+tab, or opens a past job, it rebuilds the nodes and calls the extension hook
+`onNodeOutputsUpdated` instead of `onExecuted`, so the readout listens to both.
+Its keys are `<node id>`, or `<subgraph uuid>:<node id>` inside a subgraph.
+
+The record is JSON text because ComfyUI's job list counts every dict in a `ui`
+list as an output file, so four nodes and one image read as five outputs.
+Identical nodes may share one cache entry, so it must not name a node.
+A list input runs a node several times and merges the records; the last one is
+shown. Instances of one subgraph share their inner nodes, so the last run wins.
 
 ### Caching, and why no node defines `fingerprint_inputs`
 
@@ -623,20 +630,27 @@ cache signature, so one always-changed node made every descendant -- the
 sampler included -- re-execute on every queue, with nothing changed. With the
 override gone a node caches on its inputs like any other. A seed or
 `cycle_index` change is an input change, so Random and Cycle still invalidate
-exactly when they should. The trade-off is that after a browser reload a cached
-node sends no event, so its readout and "Copy resolved prompt" stay blank until
-one of its inputs changes. `tests/test_schemas.py` pins the absence.
+exactly when they should. `tests/test_schemas.py` pins the absence.
 
 ### Cycle auto-advance hangs off `afterQueued`
 
 `js/stylebook_cycle.js` advances `cycle_index` from the widget's `afterQueued`
-hook, not from `stylebook.resolved`. The frontend serialises every item of a
-Batch count before any of them executes, so an execution event arrives after
+hook, not from the run's output. The frontend serialises every item of a
+Batch count before any of them executes, so the output arrives after
 the whole batch is already queued; advancing there queued the same index N
 times and then jumped by N. `afterQueued` fires once per queued item. The
-event only supplies `cycle_pool_size` to wrap at; before the first run the pool
-size is unknown and the index just counts up, which is safe because the backend
+output only supplies `cycle_pool`, the size to wrap at; before the first run it
+is unknown and the index just counts up, which is safe because the backend
 takes the index modulo the pool.
+
+`cycle_pool` also carries the value of each widget the size depends on
+(`category` and `tag_filter`, or `axis`), and the size is ignored once one of
+them differs. Without that, a batch queued right after changing the category
+wrapped at the old category's size and repeated its first few entries.
+
+`cycle_index (auto)` is the label while the toggle is on. A glyph painted from
+`onDrawForeground` said so before, which Nodes 2.0 never shows. The label is
+set at creation, on configure and by the toggle, and is not saved.
 
 ## `WIDGET_ORDER`: one source of truth
 

@@ -41,9 +41,12 @@ through 0.20.1 and the older SceneWeaver versions, leaving 0.21.1 as the
 only version to review.
 
 0.22.0 was Flagged the same way (2026-12-22): the same three findings, all of
-severity info, with only the `.bind(this)` line number moved. 0.23.0 rewords
-the `.comfyignore` comment, which quoted a scanned pattern for no reason. The
-other two are ordinary code and stay, so expect 0.23.0 to need a review too.
+severity info, with only the `.bind(this)` line number moved. 0.23.0 reworded
+the `.comfyignore` comment, which quoted a scanned pattern for no reason, and
+was Flagged on the other two alone: `os.environ.get` in `data/user_data.py` and
+`.bind(this)` in `js/stylebook_gallery.js`. Both are ordinary code and stay, so
+expect every release to need a review. The review request now asks for 0.23.1,
+published 2026-12-23, and withdraws 0.23.0.
 Every version that became Active had been flagged first and was cleared by a
 reviewer.
 

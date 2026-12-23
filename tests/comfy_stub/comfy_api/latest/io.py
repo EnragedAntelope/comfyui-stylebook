@@ -18,9 +18,7 @@ Scope is deliberately narrow: only the surface this pack actually calls,
 confirmed by grepping every ``io.*`` construction across
 ``stylebook_nodes/stylebook_*.py``. It stores exactly the attributes those
 call sites and the schema tests read (``id``, ``display_name``, ``default``,
-``options``, ``tooltip``, ``optional``) and does nothing else — no
-serialization, no execution-time ``hidden`` resolution, because schema
-construction is all these tests need.
+``options``, ``tooltip``, ``optional``) and does nothing else.
 """
 
 from __future__ import annotations
@@ -33,12 +31,6 @@ from typing import Any
 class NumberDisplay(str, Enum):
     number = "number"
     slider = "slider"
-
-
-class Hidden(str, Enum):
-    unique_id = "UNIQUE_ID"
-    prompt = "PROMPT"
-    extra_pnginfo = "EXTRA_PNGINFO"
 
 
 class Input:
@@ -236,21 +228,21 @@ class Schema:
     category: str = "sd"
     inputs: list[Input] = field(default_factory=list)
     outputs: list[Output] = field(default_factory=list)
-    hidden: list[Hidden] = field(default_factory=list)
+    has_intermediate_output: bool = False
     description: str = ""
 
 
 class ComfyNode:
     """Common base every Stylebook node schema class inherits from.
 
-    No execution-time behaviour: these tests build and inspect
-    ``define_schema()`` output, never call ``execute()``, which is where the
-    real ComfyNode's ``hidden`` resolution and prompt-queue plumbing live.
+    No prompt-queue plumbing: the tests read ``define_schema()`` and call
+    ``execute()`` directly.
     """
 
 
 class NodeOutput:
-    """Positional output bundle. Storage only; never inspected by these tests."""
+    """A node's positional outputs and its ``ui`` payload. Storage only."""
 
-    def __init__(self, *args: Any) -> None:
+    def __init__(self, *args: Any, ui: dict | None = None) -> None:
         self.args = args
+        self.ui = ui
