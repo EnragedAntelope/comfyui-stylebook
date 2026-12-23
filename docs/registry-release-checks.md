@@ -45,9 +45,10 @@ severity info, with only the `.bind(this)` line number moved. 0.23.0 reworded
 the `.comfyignore` comment, which quoted a scanned pattern for no reason, and
 was Flagged on the other two alone: `os.environ.get` in `data/user_data.py` and
 `.bind(this)` in `js/stylebook_gallery.js`. Both are ordinary code and stay, so
-expect every release to need a review. The review request now asks for 0.23.1,
-published 2026-12-23 and Flagged the same day on the same two, and withdraws
-0.23.0.
+expect every release to need a review. 0.23.1 was Flagged on the same two
+(2026-12-23). After each publish, comment on the review request: name the new
+version and its version ID, and withdraw the one before it. The last comment
+there says which version is waiting.
 Every version that became Active had been flagged first and was cleared by a
 reviewer.
 
