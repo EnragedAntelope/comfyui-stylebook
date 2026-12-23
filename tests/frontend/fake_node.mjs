@@ -38,7 +38,14 @@ export function makeNode(comfyClass, id = "1") {
       options: def.options ? { values: def.options.slice() } : {},
       callback: null,
       disabled: false,
-      hidden: false,
+      // One flag behind two names, as in frontend 1.62.3: writing either
+      // changes both. A plain property here hid a widget that never came back.
+      get hidden() {
+        return Boolean(this.options.hidden);
+      },
+      set hidden(value) {
+        this.options.hidden = value;
+      },
       label: undefined,
     })),
     graph: {

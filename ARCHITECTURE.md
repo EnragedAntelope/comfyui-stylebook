@@ -531,6 +531,11 @@ frontend changes in a browser and measure the DOM.
 - **Hide a widget with the type swap AND `widget.hidden = true`.** The
   type swap alone is ignored by newer frontends, which leaves a trailing
   hidden widget still painted.
+- **Save `options.hidden` before writing `hidden`.** On frontend 1.62.3
+  they are one flag. Saving it afterwards stored our own `true`, so a mode
+  switch hid widgets that never came back, in classic and Nodes 2.0 alike.
+- **Do not rely on `onDrawForeground` to notice a change.** Nodes 2.0 never
+  calls it. A loaded or pasted node is synced from `onConfigure`.
 - **Restore `computeSize` with `delete`, never by reassigning.** Most
   widgets have no own `computeSize` and use LiteGraph's default, so the
   saved value is `undefined`; assigning it back leaves the zero-size stub
@@ -558,6 +563,10 @@ Every node shows two lines on its own face: `stylebook_core.resolved_summary`
 `readout_detail` (the rendered style/artist/modifier text, with the user's
 own subject collapsed to a literal `[subject]` marker). Both are built in
 `node_support.show_readout`.
+
+**Known gap:** `send_progress_text` is a progress message, and frontend
+1.62.3 removes it when the job finishes, in classic and Nodes 2.0. The
+`stylebook.resolved` event still arrives, so Copy and Pin work.
 
 This replaced a single-line readout that showed the rendered prompt
 truncated from the front. With `placement=append` (the default) the

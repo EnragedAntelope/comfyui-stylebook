@@ -118,6 +118,19 @@ test("StylebookStyle: mode Random -> Pick -> Random restores every widget, seed 
   assert.equal(style.type, "combo", "style widget type must be fully restored, not stuck hidden");
 });
 
+test("a loaded Pick node shows its picker without a canvas draw (Nodes 2.0)", async () => {
+  const node = makeNode("StylebookStyle");
+  await getExtension().nodeCreated(node);
+  assert.equal(isVisible(findWidget(node, "style")), false);
+
+  // What LiteGraph's configure() does: values land with no callback.
+  findWidget(node, "mode").value = "Pick";
+  node.onConfigure({});
+
+  assert.equal(isVisible(findWidget(node, "style")), true, "style must show in a loaded Pick node");
+  assert.equal(isVisible(findWidget(node, "seed")), false, "seed is unused in Pick mode");
+});
+
 // --- 3. picker button never lands in widgets_values -------------------------
 
 test("StylebookStyle: the picker button is excluded from serialization", async () => {

@@ -306,16 +306,16 @@ function hideWidget(widget) {
   widget.__sbHidden = true;
   widget.__sbType = widget.type;
   widget.__sbComputeSize = widget.computeSize;
+  // Read before anything is written: on frontend 1.62.3 `hidden` and
+  // `options.hidden` are one flag, so reading it later saves our own true.
+  widget.__sbOptionHidden = widget.options?.hidden;
   // Swapping the type hides it on older LiteGraph, which skips widget
   // types it does not recognise. Newer frontends ignore that and honour
   // a `hidden` flag instead, and a trailing widget stayed painted with
   // only the type swap. Set both.
   widget.type = HIDDEN_TYPE;
   widget.hidden = true;
-  if (widget.options) {
-    widget.__sbOptionHidden = widget.options.hidden;
-    widget.options.hidden = true;
-  }
+  if (widget.options) widget.options.hidden = true;
   widget.computeSize = () => [0, -4];
 }
 
@@ -1659,6 +1659,26 @@ function syncOnChange(node, names, sync) {
       return result;
     };
   }
+
+  // Nodes 2.0 never calls onDrawForeground, so without this a loaded or
+  // pasted node keeps the widgets its default mode shows.
+  const previousConfigure = node.onConfigure;
+  node.onConfigure = function (...args) {
+    let result;
+    if (typeof previousConfigure === "function") {
+      try {
+        result = previousConfigure.apply(this, args);
+      } catch (error) {
+        warn("upstream onConfigure failed", error);
+      }
+    }
+    const current = readAll();
+    if (current !== node.__sbLastValues) {
+      node.__sbLastValues = current;
+      apply();
+    }
+    return result;
+  };
 
   const previousDraw = node.onDrawForeground;
   node.onDrawForeground = function (...args) {
