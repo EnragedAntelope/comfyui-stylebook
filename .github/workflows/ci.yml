@@ -5,6 +5,8 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  # publish_action.yml runs this first and publishes only if it passes.
+  workflow_call:
 
 permissions:
   contents: read
