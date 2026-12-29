@@ -1373,13 +1373,27 @@ python scripts/stamp_versions.py --check
 python scripts/generate_js_data.py --check
 python scripts/dump_frontend_fixtures.py --check
 python scripts/build_previews.py --check
+python scripts/build_gallery_page.py --check
+python scripts/build_reference_pages.py --check
 npm ci && npm run test:frontend
 ```
 
 Or `python scripts/pre_commit_check.py`, which runs the Python half of the
 lot (everything except the frontend suite, which needs Node).
 
-The data validator is not decoration. It fails the build on duplicate
+CI runs this on every pull request: Ubuntu on the oldest supported Python and
+the current one, Windows on the current one. macOS, and Windows on the oldest
+Python, run weekly in `.github/workflows/platforms.yml`, which can also be
+started by hand before a release. They are not in the pull request run because
+of the wait, not the tests: the suite takes seconds, but over the 54 attempts
+to 2026-12-23 the macOS job was cancelled 13 times after 15 minutes without
+ever getting a runner, and no failure was specific to a platform or a Python
+version. A weekly run that fails with "not acquired by Runner" tested nothing;
+start it again.
+
+The data validator is not decoration, and it is the only place the shipped
+data is checked: the unit tests prove each rule rejects a bad record and do
+not run the rules over the corpus again. It fails the build on duplicate
 labels, ids that disagree with their key, records claiming a reserved
 sentinel word, thin descriptions, and double-encoded text. Each of those
 rules exists because that exact defect shipped once.
