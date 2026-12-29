@@ -8,6 +8,10 @@ The ``-t .`` matters: it makes ``tests`` a genuine subpackage of the repo
 root rather than an implicit top-level directory, which is what guarantees
 ``tests/__init__.py`` (and the comfy_api stub it registers) runs before any
 test_*.py file in this directory. See that file for why.
+
+Whether the *shipped* data is clean is ``tests/validate_data.py``'s job, and
+CI runs it as its own step. The guard classes here only prove that each
+check rejects a bad record; they do not re-run the checks over the corpus.
 """
 
 from __future__ import annotations
@@ -48,7 +52,6 @@ from tests.validate_data import (  # noqa: E402
     _NAMESAKE_EXEMPT, _SCENE_EXEMPT,
     _check_body_content, _check_encoding, _check_entity_content,
     _check_negation, _check_person_styles, _check_undeclared_namesakes,
-    validate,
 )
 
 TAG_META = {"format": "tags", "placement": "prepend", "strength": "normal",
@@ -57,13 +60,6 @@ PROSE_META = dict(TAG_META, format="prose", placement="append")
 
 
 class DataLayerTests(unittest.TestCase):
-    def test_data_layer_valid(self):
-        self.assertEqual(validate(), [])
-
-    def test_every_style_id_matches_its_key(self):
-        for sid, rec in STYLES.items():
-            self.assertEqual(rec["id"], sid)
-
     def test_get_artist_by_label_and_id(self):
         aid, rec = next(iter(ARTISTS.items()))
         self.assertIs(get_artist(aid), rec)
@@ -155,11 +151,6 @@ class NegationGuardTests(unittest.TestCase):
         )
         self.assertTrue(any("say what is there" in e for e in errors))
 
-    def test_the_shipped_data_is_clean(self):
-        self.assertEqual(_check_negation("style", STYLES), [])
-        self.assertEqual(_check_negation("modifier", MODIFIERS), [])
-        self.assertEqual(_check_negation("artist", ARTISTS, ("descriptor",)), [])
-
 
 class PersonNamedStyleTests(unittest.TestCase):
     """A style named after somebody must be findable as an artist.
@@ -168,9 +159,6 @@ class PersonNamedStyleTests(unittest.TestCase):
     gallery and then searched the Artist picker for "Kurosawa" got
     nothing back.
     """
-
-    def test_the_shipped_data_is_clean(self):
-        self.assertEqual(_check_person_styles(STYLES, ARTISTS), [])
 
     def test_a_missing_artist_record_is_reported(self):
         thinned = {aid: rec for aid, rec in ARTISTS.items()
@@ -196,9 +184,6 @@ class PersonNamedStyleTests(unittest.TestCase):
         undeclared["kurosawa"] = stripped
         errors = _check_undeclared_namesakes(undeclared, ARTISTS)
         self.assertTrue(any("kurosawa" in e for e in errors), errors)
-
-    def test_the_shipped_data_declares_or_exempts_every_collision(self):
-        self.assertEqual(_check_undeclared_namesakes(STYLES, ARTISTS), [])
 
     def test_every_exemption_carries_a_written_reason(self):
         """An exemption without a reason is how a check quietly stops
@@ -254,9 +239,6 @@ class EntityContentTests(unittest.TestCase):
                          "prose": "P."}}
         self.assertEqual(_check_entity_content(bad), [])
 
-    def test_the_shipped_modifiers_name_no_entity(self):
-        self.assertEqual(_check_entity_content(MODIFIERS), [])
-
     def test_every_entity_exemption_carries_a_written_reason(self):
         for mid, reason in _ENTITY_EXEMPT.items():
             with self.subTest(mid):
@@ -301,9 +283,6 @@ class EntityContentTests(unittest.TestCase):
                          "tags": "bare shoulders and exposed skin",
                          "prose": "P."}}
         self.assertEqual(_check_body_content(bad), [])
-
-    def test_the_shipped_modifiers_name_no_body(self):
-        self.assertEqual(_check_body_content(MODIFIERS), [])
 
     def test_every_body_exemption_carries_a_written_reason(self):
         for mid, reason in _BODY_EXEMPT.items():
@@ -401,9 +380,6 @@ class StyleEntityContentTests(unittest.TestCase):
         errors = _check_entity_content(bad, "modifier")
         self.assertTrue(any("only a style may do" in e for e in errors), errors)
 
-    def test_the_shipped_styles_pass_the_hot_rule(self):
-        self.assertEqual(_check_entity_content(STYLES, "style"), [])
-
     def test_every_exempt_category_is_a_real_category(self):
         """The failure an exemption *map* has and this does not: an entry
         that no longer points at anything. Categories are few and stable,
@@ -434,11 +410,6 @@ class EncodingGuardTests(unittest.TestCase):
     def test_clean_text_passes(self):
         good = {"probe": {"label": "P", "tags": "bande dessinee"}}
         self.assertEqual(_check_encoding("style", good), [])
-
-    def test_the_shipped_data_is_clean(self):
-        self.assertEqual(_check_encoding("style", STYLES), [])
-        self.assertEqual(_check_encoding("artist", ARTISTS), [])
-        self.assertEqual(_check_encoding("modifier", MODIFIERS), [])
 
 
 class ParseChainTests(unittest.TestCase):
@@ -1916,11 +1887,6 @@ class ExampleWorkflowTests(unittest.TestCase):
 
     def test_examples_exist(self):
         self.assertTrue(self.EXAMPLES, "no example workflows found")
-
-    def test_examples_are_valid_json(self):
-        for path in self.EXAMPLES:
-            with self.subTest(path.name):
-                json.loads(path.read_text(encoding="utf-8"))
 
     def test_stylebook_nodes_have_the_right_widget_count(self):
         for path in self.EXAMPLES:

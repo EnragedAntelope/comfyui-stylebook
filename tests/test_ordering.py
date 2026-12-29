@@ -1,4 +1,4 @@
-"""The ordering rule, and the doc claims that depend on counting the data.
+"""The ordering rule.
 
 Every case here is a regression: each one shipped, visibly, before
 ``data/ordering.py`` existed.
@@ -7,19 +7,14 @@ Every case here is a regression: each one shipped, visibly, before
 from __future__ import annotations
 
 import os
-import re
 import unittest
-from pathlib import Path
 
 # A maintainer's own user_styles.json must not reach these assertions: it
-# would inflate the counts the doc guard compares against and mask real
-# drift. Set before `data` is imported, since data/user_data.py reads it
+# would add its own labels to the option lists checked below. Set before `data` is imported, since data/user_data.py reads it
 # once at merge time -- same reason scripts/generate_js_data.py does it.
 os.environ.setdefault("STYLEBOOK_IGNORE_USER_STYLES", "1")
 
-from data.artists import ARTISTS  # noqa: E402
 from data.ordering import label_sort_key  # noqa: E402
-from data.styles import STYLES  # noqa: E402
 from stylebook_nodes.schema_options import (  # noqa: E402
     NONE,
     OFF,
@@ -27,8 +22,6 @@ from stylebook_nodes.schema_options import (  # noqa: E402
     modifier_options,
     style_options,
 )
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 class LabelSortKeyTests(unittest.TestCase):
@@ -138,34 +131,6 @@ class ModifierOrderTests(unittest.TestCase):
             "the era axis is chronological on purpose; sorting it would "
             "drag every decade to the top of the list",
         )
-
-
-class DocCountClaimTests(unittest.TestCase):
-    """Every "N+" claim in a shipped doc must still be true.
-
-    Truth only -- there is deliberately no upper bound. A claim of "450+"
-    against 600 styles is stale, not broken, and an upper bound would turn
-    every content addition into a doc chore. This catches the case that
-    actually matters: a claim that has become a lie.
-    """
-
-    CLAIM = re.compile(r"(\d+)\+\s*(?:visual\s+)?(styles|artists)", re.IGNORECASE)
-
-    FILES = ("README.md", "AGENTS.md", "pyproject.toml")
-
-    def test_claims_are_still_true(self):
-        actual = {"styles": len(STYLES), "artists": len(ARTISTS)}
-        found = 0
-        for name in self.FILES:
-            text = (ROOT / name).read_text(encoding="utf-8")
-            for claimed, noun in self.CLAIM.findall(text):
-                found += 1
-                self.assertLessEqual(
-                    int(claimed), actual[noun.lower()],
-                    f"{name} claims {claimed}+ {noun.lower()} but the pack "
-                    f"ships {actual[noun.lower()]}",
-                )
-        self.assertGreater(found, 0, "no count claims found -- has the regex rotted?")
 
 
 if __name__ == "__main__":

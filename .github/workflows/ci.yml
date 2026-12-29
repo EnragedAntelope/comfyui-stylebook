@@ -24,13 +24,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.13"]
-        # The pack claims to run the same on macOS, so one macOS job proves
-        # it. Only on the current Python: the point is the platform, and a
-        # full third column doubles the matrix to say the same thing.
+        # The oldest supported Python, the current one, and Windows. macOS
+        # and Windows on 3.10 run weekly in platforms.yml: hosted macOS
+        # runners are often not available for 5 to 15 minutes, and a job
+        # that never gets one fails the whole run without testing anything.
         include:
-          - os: macos-latest
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.13"
+          - os: windows-latest
             python-version: "3.13"
     steps:
       - name: Check out code
