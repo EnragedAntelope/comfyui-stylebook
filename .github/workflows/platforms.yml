@@ -1,27 +1,37 @@
 name: Platforms
+# The combinations ci.yml leaves out, so a pull request never waits for a
+# macOS runner. Start it by hand before a release that touches paths, file
+# encoding or anything else a platform could change.
 on:
+  schedule:
+    - cron: "23 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  # The same jobs ci.yml runs on a pull request. The push to main starts its
-  # own CI run too, but that one cannot hold this workflow back.
   test:
-    name: CI
-    if: github.repository_owner == 'EnragedAntelope'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/ci.yml
-
-  publish-node:
-    name: Publish Custom Node to registry
-    needs: test
-    # Only publish from the canonical upstream repo, never from forks.
-    if: github.repository_owner == 'EnragedAntelope'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    name: Test on ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            python-version: "3.13"
+          - os: windows-latest
+            python-version: "3.10"
     steps:
-      - run: echo dry run, nothing is published
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install ruff
+        run: pip install "ruff==0.15.11"
+      # Every Python check ci.yml runs; a test holds the two lists together.
+      - name: Run the Python checks
+        run: python scripts/pre_commit_check.py
