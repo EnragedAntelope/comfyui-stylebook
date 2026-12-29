@@ -12,8 +12,18 @@ permissions:
   id-token: write
 
 jobs:
+  # The same jobs ci.yml runs on a pull request. The push to main starts its
+  # own CI run too, but that one cannot hold this workflow back.
+  test:
+    name: CI
+    if: github.repository_owner == 'EnragedAntelope'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   publish-node:
     name: Publish Custom Node to registry
+    needs: test
     # Only publish from the canonical upstream repo, never from forks.
     if: github.repository_owner == 'EnragedAntelope'
     runs-on: ubuntu-latest

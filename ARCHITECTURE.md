@@ -1391,6 +1391,9 @@ ever getting a runner, and no failure was specific to a platform or a Python
 version. A weekly run that fails with "not acquired by Runner" tested nothing;
 start it again.
 
+Publishing to the registry runs the same CI first and stops if any job fails,
+whether a version bump on `main` or a person started it.
+
 The data validator is not decoration, and it is the only place the shipped
 data is checked: the unit tests prove each rule rejects a bad record and do
 not run the rules over the corpus again. It fails the build on duplicate
