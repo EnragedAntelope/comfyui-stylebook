@@ -23,6 +23,7 @@ os.environ.setdefault("STYLEBOOK_IGNORE_USER_STYLES", "1")
 from data.styles import STYLES, CATEGORIES, CATEGORY_LABELS
 from data.modifiers import MODIFIERS, AXES, MODIFIERS_BY_AXIS
 from data.artists import ARTISTS
+from data.ordering import fold
 
 
 #: Minimum style count per category at v0.1.0.
@@ -291,10 +292,14 @@ def validate() -> list[str]:
 
 
 def _check_duplicate_labels(kind: str, coll: dict[str, dict]) -> list[str]:
-    """Report any label claimed by more than one record."""
+    """Report any label claimed by more than one record.
+
+    Case and accents are folded: "Jiri Trnka" beside "Jiří Trnka" is the same
+    person twice, and search would offer both.
+    """
     by_label: dict[str, list[str]] = {}
     for rid, rec in coll.items():
-        label = rec.get("label", "").strip()
+        label = fold(rec.get("label", "")).strip()
         if label:
             by_label.setdefault(label, []).append(rid)
     return [
@@ -737,6 +742,8 @@ _NAMESAKE_EXEMPT: dict[str, str] = {
     "still_life_drawing": "'still' as in still life, not Clyfford Still",
     "model_kit_sprue": "'model' as in a scale model kit, not the "
                        "photographer Lisette Model",
+    "photo_booth_strip": "'booth' as in the photo booth, not the pen "
+                         "illustrator Franklin Booth",
 }
 
 

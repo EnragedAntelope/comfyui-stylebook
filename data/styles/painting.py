@@ -590,6 +590,7 @@ PAINTING_STYLES: dict[str, dict] = {
     "tingatinga": {
         "id": "tingatinga",
         "label": "Tingatinga",
+        "namesake": "Edward Tingatinga",
         "category": "painting",
         "aliases": ["Tanzanian enamel painting", "Tingatinga school", "East African pop"],
         "tags": "Tingatinga enamel painting, high-gloss bicycle enamel laid in flat unmodulated areas of vivid saturated colour, bold black contour holding every shape, motifs stacked and repeated to fill the whole surface edge to edge, naive flattened proportion keeping every shape on one plane, a single strong ground colour behind everything",

@@ -62,6 +62,11 @@ on a socket of its own type, `STYLEBOOK_CHAIN`:
 }
 ```
 
+A blended style also carries `prose_subtle`, both styles' defining phrases
+already joined. `strength` is applied when the prompt is rendered, and by
+then the blend is one sentence: cutting that at its first colon dropped the
+leading style whenever its own prose has none.
+
 ### Why the chain has its own socket type
 
 It used to be a plain STRING, on the reasoning that a chain is just JSON
@@ -799,7 +804,8 @@ name meant resolving a list of eight cost eight passes over every record.
 
 `stylebook_core.filter_pool` (and `filter_artist_pool`) is it: comma-
 separated terms, every one must match, checked against tags, prose, label
-and aliases. `data/styles/get_style_ids` and `data/artists.get_artist_ids`
+and aliases, with case and accents folded by `data/ordering.fold` as the
+gallery's search folds them. `data/styles/get_style_ids` and `data/artists.get_artist_ids`
 take a `category` only and nothing else.
 
 There used to be a second, narrower one on `get_style_ids` itself:
@@ -1300,10 +1306,8 @@ four admits "Ross", "Wood", "Lee" and "Ray", each of which collides with
 a style word ("Wood Engraving", "Ray Traced Render") while naming nobody.
 Parenthetical qualifiers are stripped from artist labels first, or
 "Moebius (Comics)" would flag every style with "Comics" in its name.
-Across every style and artist the pack ships it produces exactly two
-false positives, both about Clyfford Still and both exempted.
-(`tests/validate_data.py` reports the true totals; a number written
-here would go stale silently.)
+The few coincidences it still reports ("still life" and Clyfford Still,
+the photo booth and Franklin Booth) are listed in `_NAMESAKE_EXEMPT`.
 
 The hole that remains, stated plainly: an adjectival label — "Sirkian
 Melodrama", "Hitchcockian" — shares no whole word with "Douglas Sirk" or

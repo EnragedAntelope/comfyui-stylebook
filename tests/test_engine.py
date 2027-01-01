@@ -51,7 +51,7 @@ from tests.validate_data import (  # noqa: E402
     _BODY_EXEMPT, _BODY_NOUNS,
     _ENTITY_EXEMPT, _ENTITY_EXEMPT_CATEGORIES, _ENTITY_NOUNS,
     _NAMESAKE_EXEMPT, _SCENE_EXEMPT,
-    _check_body_content, _check_encoding, _check_entity_content,
+    _check_body_content, _check_duplicate_labels, _check_encoding, _check_entity_content,
     _check_negation, _check_person_styles, _check_undeclared_namesakes,
 )
 
@@ -91,6 +91,14 @@ class DataLayerTests(unittest.TestCase):
         for sid in photography_ids:
             self.assertEqual(STYLES[sid]["category"], "photography")
         self.assertEqual(get_style_ids(), list(STYLES))
+
+    def test_a_label_differing_only_by_accent_or_case_is_a_duplicate(self):
+        errors = _check_duplicate_labels("artist", {
+            "a": {"label": "Jiří Trnka"}, "b": {"label": "jiri trnka"},
+            "c": {"label": "Karel Zeman"},
+        })
+        self.assertEqual(len(errors), 1)
+        self.assertIn("['a', 'b']", errors[0])
 
     def test_validate_runs_every_check_it_defines(self):
         """The checks are tested on broken records, and CI runs validate()

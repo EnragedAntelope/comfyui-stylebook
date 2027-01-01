@@ -29,7 +29,7 @@ process because the subject leads the prompt and the style trails it.
 <br clear="right">
 
 Every style ships four things: a written description, a keyword list, a
-matching negative prompt, and a preview image. 1200+ artists ship a written
+matching negative prompt, and a preview image. 1450+ artists ship a written
 descriptor each, so the look still lands when the name means nothing to
 your model. No dependencies, no downloads, no network calls, no API keys.
 
@@ -96,7 +96,7 @@ an artist it does not have.
 | Node | What it does |
 |---|---|
 | **Style** | The medium. Pick from the gallery, draw a seeded Random from a filtered pool, or Cycle a whole category by index. Exclusive: a second Style node replaces the first. |
-| **Artist** | Layers one artist. Chain up to five; an artist already in the chain is skipped with a warning rather than doubled. Pick, Random or Cycle, same as Style. Search 1200+ artists by name, movement, category, or by what their work actually looks like. |
+| **Artist** | Layers one artist. Chain up to five; an artist already in the chain is skipped with a warning rather than doubled. Pick, Random or Cycle, same as Style. Search 1450+ artists by name, movement, category, or by what their work actually looks like. |
 | **Modifier** | Tilts one axis: lighting, colour grade, era, period dress, finish or mood. 140+ modifiers, every one with a description you can browse *and* a rendered thumbnail beside it, so you can see Bleach Bypass rather than read about it. One per axis. **Era** tilts how the image is rendered — palette, light, surface, finish — and puts nothing new in the frame, so it is safe on any subject; **Period Dress** is the axis that adds the period wardrobe. Pair them, or use Era alone. |
 | **Blend** | Mixes two styles at a ratio that genuinely shifts the balance, not just the endpoints. |
 | **Sheet** | One subject rendered across many styles as a batch. Choose them yourself from the gallery, or leave the list empty and let a seeded draw fill it. |
@@ -182,7 +182,8 @@ this happens instead of quietly producing mud.
 `tag_filter` is comma-separated and every term must match, so `ink, flat`
 finds styles that are both. It searches tags, descriptions, names and
 aliases, which means an old name still finds the style that absorbed it:
-searching `reverse harem` finds Otome Game.
+searching `reverse harem` finds Otome Game. Accents are optional here, in the
+gallery search and in the Sheet node's list: `naive` finds Naïve Art.
 
 The artist picker searches descriptions too, so you can find someone by
 what their work looks like rather than needing to know who they are.
