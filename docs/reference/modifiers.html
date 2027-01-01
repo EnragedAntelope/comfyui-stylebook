@@ -133,9 +133,15 @@ for (const [value, label] of DATA.groups) {
 /* Lowercase and accent-free, so "dore" also finds the accented name. */
 const fold = t => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-function matches(e, needle) {
-  if (!needle) return true;
-  return fold(e.search).includes(needle);
+/* The phrase as typed or, when nothing holds it, every word in any order.
+   Same rule as searchItems() in js/stylebook_gallery.js. */
+function search(items, needle) {
+  if (!needle) return items;
+  const texts = new Map(items.map(e => [e, fold(e.search)]));
+  const phrase = items.filter(e => texts.get(e).includes(needle));
+  if (phrase.length) return phrase;
+  const words = needle.split(/\s+/);
+  return items.filter(e => words.every(w => texts.get(e).includes(w)));
 }
 
 /* Same sprite arithmetic as js/stylebook_gallery.js and the gallery page.
@@ -237,8 +243,8 @@ function entryEl(e) {
 function render() {
   const needle = fold(q.value.trim());
   const group = groupSel.value;
-  const visible = DATA.entries.filter(e =>
-    (!group || e.group === group) && matches(e, needle));
+  const visible = search(
+    DATA.entries.filter(e => !group || e.group === group), needle);
   countEl.textContent = visible.length + (visible.length === 1
     ? " entry" : " entries");
   main.replaceChildren();

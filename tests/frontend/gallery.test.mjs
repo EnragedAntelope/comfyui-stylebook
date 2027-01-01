@@ -227,6 +227,69 @@ test("reopening keeps the query visible in the search box, not just in the grid"
   assert.equal(reopened.selectionEnd, "Cyanotype".length, "so the first keystroke replaces it");
 });
 
+test("typing a name and pressing Enter at once picks the match, not the first tile", async () => {
+  // The search is debounced, and Enter used to read the list it was about
+  // to replace: "cyanotype" + Enter picked 1-Bit Monochrome.
+  const node = makeNode("StylebookStyle");
+  await getExtension().nodeCreated(node);
+  findWidget(node, "Open style gallery").callback();
+  await settle();
+  const search = document.querySelector(".stylebook-search");
+  search.value = "cyanotype";
+  search.dispatchEvent(new window.Event("input", { bubbles: true }));
+  search.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  assert.equal(findWidget(node, "style").value, "Cyanotype");
+});
+
+test("a stray space is ignored, and words match in any order only when the phrase does not", async () => {
+  const node = makeNode("StylebookStyle");
+  await getExtension().nodeCreated(node);
+  findWidget(node, "Open style gallery").callback();
+  await settle();
+  const search = document.querySelector(".stylebook-search");
+  const find = async (query) => {
+    search.value = query;
+    search.dispatchEvent(new window.Event("input", { bubbles: true }));
+    await settle(150);
+    return Array.from(document.querySelectorAll(".stylebook-tile-label"))
+      .map((el) => el.textContent);
+  };
+  assert.deepEqual(await find("cyanotype "), ["Cyanotype"]);
+  assert.ok((await find("print woodblock")).includes("Woodblock Print"));
+  const deco = await find("art deco");
+  assert.ok(deco.length > 0 && deco.length < 10, `"art deco" found ${deco.length}`);
+  assert.deepEqual(await find("cyanotype zzqq"), []);
+  search.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+});
+
+test("opening the picker builds the grid once", async () => {
+  const node = makeNode("StylebookStyle");
+  await getExtension().nodeCreated(node);
+  const button = findWidget(node, "Open style gallery");
+  button.callback();
+  await settle();
+  const close = () => document.querySelector(".stylebook-search")
+    .dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  close();
+
+  const create = document.createElement;
+  let labels = 0;
+  document.createElement = function (tag) {
+    const element = create.call(this, tag);
+    if (tag === "span") labels += 1;
+    return element;
+  };
+  try {
+    button.callback();
+  } finally {
+    document.createElement = create;
+  }
+  const tiles = document.querySelectorAll(".stylebook-tile").length;
+  assert.ok(tiles > 100);
+  assert.ok(labels < tiles * 2, `${labels} spans built for ${tiles} tiles`);
+  close();
+});
+
 // --- 6b. Tab stays inside the dialog ---------------------------------------
 
 test("Tab wraps at both ends instead of walking onto the canvas behind", async () => {

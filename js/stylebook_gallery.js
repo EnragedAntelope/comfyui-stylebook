@@ -165,6 +165,11 @@ const HIDDEN_TYPE = "stylebook_hidden";
 
 const TILE_DISPLAY_PX = 168;
 
+//: Keys that act on the grid, and so need it to match the search box.
+const PICKER_KEYS = new Set([
+  "ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End", "Enter",
+]);
+
 // --- small helpers --------------------------------------------------------
 
 const warn = makeWarn(EXT_NAME);
@@ -432,7 +437,7 @@ function memoiseItems(build) {
 const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /**
- * Precompute the folded text `matches()` searches.
+ * Precompute the folded text `searchItems()` searches.
  *
  * Every field used to be re-folded for every item on every keystroke.
  * The group's *display* name is folded in here too, so searching
@@ -573,9 +578,18 @@ const modifierItems = memoiseItems(function buildModifierItems() {
   return items;
 });
 
-function matches(item, query) {
-  if (!query) return true;
-  return item.haystack.includes(fold(query));
+/**
+ * The items a search finds: the phrase as typed or, when nothing holds it,
+ * every word in any order. The fallback only ever replaces an empty grid;
+ * matching words first would bury "art deco" under everything with "art" in
+ * it.
+ */
+function searchItems(items, query) {
+  const needle = fold(query);
+  const phrase = items.filter((item) => item.haystack.includes(needle));
+  if (phrase.length) return phrase;
+  const words = needle.split(/\s+/);
+  return items.filter((item) => words.every((word) => item.haystack.includes(word)));
 }
 
 /** True when *item* was added by the release this build is. */
@@ -631,6 +645,10 @@ class StylebookPicker {
     try {
       this.build();
       document.body.appendChild(this.overlay);
+      // The dialog is on screen before the corpus is, so opening feels
+      // instant on a cold load and the wait happens inside a frame that
+      // already exists rather than behind an unresponsive button.
+      this.ensureData();
     } catch (error) {
       warn("failed to open picker", error);
       this.close();
@@ -645,10 +663,6 @@ class StylebookPicker {
         }
       } catch (_) { /* ignore */ }
     });
-    // The dialog is on screen before the corpus is, so opening feels
-    // instant on a cold load and the wait happens inside a frame that
-    // already exists rather than behind an unresponsive button.
-    this.ensureData();
   }
 
   /**
@@ -757,7 +771,7 @@ class StylebookPicker {
     // memoised, but a fast typist still generated one full pass per
     // keystroke; coalescing them keeps the caret responsive on a laptop.
     search.addEventListener("input", (event) => {
-      this.query = event.target.value || "";
+      this.query = (event.target.value || "").trim();
       this.focusIndex = 0;
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = setTimeout(() => {
@@ -849,7 +863,15 @@ class StylebookPicker {
     overlay.addEventListener("keydown", (event) => event.stopPropagation());
 
     this.overlay = overlay;
+    // Only the tabs: open() fills the grid once the dialog is attached.
     if (this.tabs) this.renderTabs();
+  }
+
+  /** Apply a search still waiting on its debounce. */
+  flushSearch() {
+    if (!this._searchTimer) return;
+    clearTimeout(this._searchTimer);
+    this._searchTimer = null;
     this.renderGrid();
   }
 
@@ -904,6 +926,9 @@ class StylebookPicker {
     if (target.closest("select")) return;
     const onControl = target.closest("button, .stylebook-tab");
     if (onControl && event.key === "Enter") return;
+    // Typing a name and pressing Enter at once picked from the list the
+    // search was about to replace.
+    if (PICKER_KEYS.has(event.key)) this.flushSearch();
 
     const columns = this.columnCount();
     const lastIndex = this.visible.length - 1;
@@ -1080,7 +1105,7 @@ class StylebookPicker {
     const all = this.config.items();
     // A search spans every group; without one, show the active tab only.
     this.visible = this.query
-      ? all.filter((item) => matches(item, this.query))
+      ? searchItems(all, this.query)
       : this.config.groups && this.activeGroup !== GROUP_ALL
         ? this.activeGroup === GROUP_NEW
           ? all.filter(isNew)

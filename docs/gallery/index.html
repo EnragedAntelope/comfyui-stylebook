@@ -232,19 +232,26 @@ const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: tr
 /* Lowercase and accent-free, so "dore" also finds the accented name. */
 const fold = t => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-function matches(s, needle) {
-  if (!needle) return true;
-  return fold(s.label + " " + s.id + " " + s.aliases.join(" ") + " " + s.scene +
-          " " + s.depicts +
-          " " + (DATA.categoryLabels[s.category] || "") + " " + s.prose +
-          " " + s.tags).includes(needle);
+const haystack = s => fold([
+  s.label, s.id, s.aliases.join(" "), s.scene, s.depicts,
+  DATA.categoryLabels[s.category] || "", s.prose, s.tags].join("\n"));
+
+/* The phrase as typed or, when nothing holds it, every word in any order.
+   Same rule as searchItems() in js/stylebook_gallery.js. */
+function search(items, needle) {
+  if (!needle) return items;
+  const texts = new Map(items.map(s => [s, haystack(s)]));
+  const phrase = items.filter(s => texts.get(s).includes(needle));
+  if (phrase.length) return phrase;
+  const words = needle.split(/\s+/);
+  return items.filter(s => words.every(w => texts.get(s).includes(w)));
 }
 
 function render() {
   const needle = fold(q.value.trim());
   const cat = catSel.value;
   const inScope = s => !cat || (cat === "__new__" ? isNew(s) : s.category === cat);
-  const visible = DATA.styles.filter(s => inScope(s) && matches(s, needle));
+  const visible = search(DATA.styles.filter(inScope), needle);
   if (sortSel.value === "new") {
     visible.sort((a, b) => {
       const ra = RANK.has(a.added) ? RANK.get(a.added) : -1;

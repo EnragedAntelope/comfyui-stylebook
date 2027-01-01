@@ -19,9 +19,11 @@ from typing import Any
 
 try:
     from ..data.artists import ARTISTS, get_artist_ids
+    from ..data.ordering import fold
     from ..data.styles import STYLES, get_style_ids
 except ImportError:  # pragma: no cover - standalone/test context
     from data.artists import ARTISTS, get_artist_ids
+    from data.ordering import fold
     from data.styles import STYLES, get_style_ids
 
 
@@ -99,8 +101,8 @@ def parse_chain(raw: str) -> dict[str, Any]:
 
 
 #: Record fields the renderer treats as text.
-_TEXT_FIELDS = ("id", "label", "tags", "prose", "negative", "emphasis",
-                "strength_tail", "descriptor", "axis")
+_TEXT_FIELDS = ("id", "label", "tags", "prose", "prose_subtle", "negative",
+                "emphasis", "strength_tail", "descriptor", "axis")
 
 
 def _clean_record(record: Any) -> dict | None:
@@ -228,6 +230,16 @@ def _lead_clause(text: str) -> str:
     return stripped
 
 
+def subtle_prose(style: dict) -> str:
+    """The style's defining phrase, which ``strength="subtle"`` keeps.
+
+    A blend carries its own in ``prose_subtle``. Cutting the blended
+    sentence instead dropped the leading style whenever its prose has no
+    colon, because the first one left is in front of the other style's.
+    """
+    return style.get("prose_subtle", "") or _lead_clause(style.get("prose", ""))
+
+
 def render_style_tags(style: dict, strength: str = "normal") -> str:
     """Render a style as comma-separated tags.
 
@@ -261,7 +273,7 @@ def render_style_prose(style: dict, strength: str = "normal") -> str:
     if not prose:
         return ""
     if strength == "subtle":
-        return _ensure_sentence(_lead_clause(prose))
+        return _ensure_sentence(subtle_prose(style))
     if strength == "strong":
         tail = style.get("strength_tail", "").strip()
         if tail:
@@ -290,15 +302,35 @@ def _dedupe_preserving_order(items: list[str]) -> list[str]:
     return out
 
 
+#: Separators a prompt is often left ending on. Closing the sentence after
+#: one gave "A cat,. Rendered as ...".
+_DANGLING = " \t\r\n,;:，、；："
+
+#: A finished sentence, closing quotes and brackets included.
+_SENTENCE_END = re.compile(r"""[.!?…。！？]["'”’»)\]]*$""")
+
+
 def _ensure_sentence(text: str) -> str:
     """Capitalize the first letter and guarantee terminal punctuation."""
-    text = text.strip()
+    text = text.strip().rstrip(_DANGLING)
     if not text:
         return ""
     if text[0].islower():
         text = text[0].upper() + text[1:]
-    if text[-1] not in ".!?":
+    if not _SENTENCE_END.search(text):
         text += "."
+    return text
+
+
+def _as_list_item(text: str) -> str:
+    """Drop the closing punctuation that would sit in front of a comma.
+
+    "a cat." leading a keyword list read "a cat., ink". An ellipsis stays:
+    the user typed that on purpose.
+    """
+    text = text.rstrip(_DANGLING)
+    if text.endswith(".") and not text.endswith(".."):
+        text = text[:-1].rstrip(_DANGLING)
     return text
 
 
@@ -360,12 +392,12 @@ def _lower_opening(text: str) -> str:
     """Lower the first letter so *text* reads as a continuation.
 
     An acronym keeps its capitals: "HDR tone mapping" must not become
-    "hDR". Everything else is lowered, including proper nouns, because
-    case carries no meaning to a text encoder and the common opening by
-    far is an article.
+    "hDR". So does the word "I". Everything else is lowered, including
+    proper nouns, because case carries no meaning to a text encoder and
+    the common opening by far is an article.
     """
     head, _, tail = text.partition(" ")
-    if len(head) > 1 and head.isupper():
+    if (len(head) > 1 and head.isupper()) or re.match(r"I(?:['’,]|$)", head):
         return text
     return head[:1].lower() + head[1:] + (" " + tail if tail else "")
 
@@ -468,7 +500,7 @@ def render_prompt(
         # A keyword list has no grammar to confuse, so it needs no frame.
         # Position is the only signal, and the leading tokens weigh most.
         result = (
-            f"{subject}, {style_text}"
+            f"{_as_list_item(subject)}, {style_text}"
             if placement == "append"
             else f"{style_text}, {subject}"
         )
@@ -589,6 +621,16 @@ def readout_detail(chain: dict[str, Any], meta: dict[str, str], user_prompt: str
 # Pool filtering and selection
 # ---------------------------------------------------------------------------
 
+def _filter_terms(tag_filter: str) -> list[str]:
+    """Split a tag filter into its comma-separated terms, folded."""
+    return [t.strip() for t in fold(tag_filter).split(",") if t.strip()]
+
+
+def _has_every(terms: list[str], text: str) -> bool:
+    text = fold(text)
+    return all(term in text for term in terms)
+
+
 def filter_pool(
     category: str | None = None,
     tag_filter: str = "",
@@ -598,15 +640,16 @@ def filter_pool(
 
     ``tag_filter`` is comma-separated and every term must match (AND), so
     ``"bw, high-contrast"`` narrows to styles that are both. A term
-    matches against the style's tags, prose, label and aliases. The old
-    behaviour searched for the entire raw string as one substring, which
-    meant any filter containing a comma matched nothing at all.
+    matches against the style's tags, prose, label and aliases, ignoring
+    case and accents as the gallery's search does. The old behaviour
+    searched for the entire raw string as one substring, which meant any
+    filter containing a comma matched nothing at all.
     """
     smap = style_map if style_map is not None else STYLES
     ids = get_style_ids(category=category) if category else list(smap)
     ids = [sid for sid in ids if sid in smap]
 
-    terms = [t.strip().lower() for t in tag_filter.split(",") if t.strip()]
+    terms = _filter_terms(tag_filter)
     if terms:
         matched = []
         for sid in ids:
@@ -616,8 +659,8 @@ def filter_pool(
                 rec.get("prose", ""),
                 rec.get("label", ""),
                 " ".join(rec.get("aliases", [])),
-            ]).lower()
-            if all(term in haystack for term in terms):
+            ])
+            if _has_every(terms, haystack):
                 matched.append(sid)
         ids = matched
     return sorted(ids)
@@ -640,7 +683,7 @@ def filter_artist_pool(
     ids = get_artist_ids(category) if category else list(amap)
     ids = [aid for aid in ids if aid in amap]
 
-    terms = [t.strip().lower() for t in tag_filter.split(",") if t.strip()]
+    terms = _filter_terms(tag_filter)
     if terms:
         matched = []
         for aid in ids:
@@ -650,8 +693,8 @@ def filter_artist_pool(
                 rec.get("label", ""),
                 rec.get("category", ""),
                 " ".join(rec.get("aliases", [])),
-            ]).lower()
-            if all(term in haystack for term in terms):
+            ])
+            if _has_every(terms, haystack):
                 matched.append(aid)
         ids = matched
     return sorted(ids)

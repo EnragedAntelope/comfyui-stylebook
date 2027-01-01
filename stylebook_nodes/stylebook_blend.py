@@ -12,7 +12,7 @@ try:
     from .stylebook_core import (
         ARTIST_MAX, _split_items, dump_chain, filter_modifiers, get_blocked_axes,
         parse_chain, readout_detail, render_negative, render_prompt,
-        resolve_meta, resolved_summary,
+        resolve_meta, resolved_summary, subtle_prose,
     )
 except ImportError:  # pragma: no cover - standalone/test context
     from stylebook_nodes import schema_options as opt
@@ -20,7 +20,7 @@ except ImportError:  # pragma: no cover - standalone/test context
     from stylebook_nodes.stylebook_core import (
         ARTIST_MAX, _split_items, dump_chain, filter_modifiers, get_blocked_axes,
         parse_chain, readout_detail, render_negative, render_prompt,
-        resolve_meta, resolved_summary,
+        resolve_meta, resolved_summary, subtle_prose,
     )
 
 try:
@@ -48,6 +48,14 @@ def _take(items: list[str], share: float) -> list[str]:
     return items[:min(count, len(items))]
 
 
+def _join_proses(lead_prose: str, follow: str, follow_prose: str) -> str:
+    """One sentence that leads with one style and carries the other."""
+    return (
+        f"{lead_prose.rstrip('.')}, carrying the character of {follow}: "
+        f"{follow_prose.rstrip('.')}."
+    ).strip()
+
+
 def blend_styles(style_a: dict, style_b: dict, ratio: float) -> dict:
     """Return a synthetic style record interpolating *style_a* and *style_b*.
 
@@ -73,14 +81,12 @@ def blend_styles(style_a: dict, style_b: dict, ratio: float) -> dict:
     b_items = _take(_items(style_b.get("tags", "")), ratio)
 
     if ratio >= 0.5:
+        lead_rec, follow_rec = style_b, style_a
         lead, follow = b_label, a_label
-        lead_prose = style_b.get("prose", "")
-        follow_prose = style_a.get("prose", "")
         tag_items = b_items + a_items
     else:
+        lead_rec, follow_rec = style_a, style_b
         lead, follow = a_label, b_label
-        lead_prose = style_a.get("prose", "")
-        follow_prose = style_b.get("prose", "")
         tag_items = a_items + b_items
 
     seen: set[str] = set()
@@ -92,16 +98,17 @@ def blend_styles(style_a: dict, style_b: dict, ratio: float) -> dict:
 
     blended = dict(style_a)
     # "strong" reads these, and they belong to whichever style leads.
-    lead_rec = style_b if ratio >= 0.5 else style_a
     for field in ("emphasis", "strength_tail"):
         blended[field] = lead_rec.get(field, "")
     blended["id"] = f"blend_{style_a.get('id', 'a')}_{style_b.get('id', 'b')}"
     blended["label"] = f"{a_label} x {b_label}"
     blended["tags"] = ", ".join(merged_tags)
-    blended["prose"] = (
-        f"{lead_prose.rstrip('.')}, carrying the character of {follow}: "
-        f"{follow_prose.rstrip('.')}."
-    ).strip()
+    blended["prose"] = _join_proses(
+        lead_rec.get("prose", ""), follow, follow_rec.get("prose", "")
+    )
+    blended["prose_subtle"] = _join_proses(
+        subtle_prose(lead_rec), follow, subtle_prose(follow_rec)
+    )
     blended["negative"] = ", ".join(
         _items(style_a.get("negative", "")) + _items(style_b.get("negative", ""))
     )

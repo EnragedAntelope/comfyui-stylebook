@@ -35,9 +35,11 @@ import unicodedata
 _DIGITS = re.compile(r"(\d+)")
 
 
-def _fold(label: str) -> str:
-    """Strip accents and case so "Naïve" and "Naive" rank together."""
-    decomposed = unicodedata.normalize("NFKD", label)
+def fold(text: str) -> str:
+    """Strip accents and case so "Naïve" and "Naive" rank and match together."""
+    if text.isascii():
+        return text.lower()
+    decomposed = unicodedata.normalize("NFKD", text)
     return "".join(
         ch for ch in decomposed if not unicodedata.combining(ch)
     ).casefold()
@@ -58,7 +60,7 @@ def label_sort_key(label: str) -> tuple:
     """
     parts = tuple(
         (0, int(part), "") if part.isdigit() else (1, 0, part)
-        for part in _DIGITS.split(_fold(label))
+        for part in _DIGITS.split(fold(label))
         if part
     )
     return parts, label

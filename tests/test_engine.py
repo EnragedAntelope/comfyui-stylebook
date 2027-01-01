@@ -16,6 +16,7 @@ check rejects a bad record; they do not re-run the checks over the corpus.
 
 from __future__ import annotations
 
+import ast
 import inspect
 import json
 import os
@@ -36,7 +37,7 @@ from stylebook_nodes.stylebook_blend import blend_styles, build_blend_chain  # n
 from stylebook_nodes.stylebook_core import (  # noqa: E402
     ARTIST_MAX, EMPTY_CHAIN, build_artist_clause, cycle_style_id, dump_chain,
     filter_modifiers,
-    filter_pool, get_blocked_axes, parse_chain, random_style_id,
+    filter_artist_pool, filter_pool, get_blocked_axes, parse_chain, random_style_id,
     readout_detail, render_negative, render_prompt, render_style_prose,
     render_style_tags, resolve_meta, resolved_summary, sheet_style_ids,
     stable_choice, stable_sample,
@@ -90,6 +91,19 @@ class DataLayerTests(unittest.TestCase):
         for sid in photography_ids:
             self.assertEqual(STYLES[sid]["category"], "photography")
         self.assertEqual(get_style_ids(), list(STYLES))
+
+    def test_validate_runs_every_check_it_defines(self):
+        """The checks are tested on broken records, and CI runs validate()
+        over the shipped data. Dropping a call would pass both."""
+        tree = ast.parse((ROOT / "tests" / "validate_data.py").read_text("utf-8"))
+        functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+        called = {
+            node.func.id for node in ast.walk(functions["validate"])
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        }
+        checks = {name for name in functions if name.startswith("_check_")}
+        self.assertTrue(checks)
+        self.assertEqual(checks - called, set())
 
 
 class NegationGuardTests(unittest.TestCase):
@@ -560,6 +574,17 @@ class TagFilterTests(unittest.TestCase):
         """Aliases folded in from merged styles must stay findable."""
         self.assertIn("otome_game", filter_pool(tag_filter="reverse harem"))
 
+    def test_accents_do_not_matter_on_either_side(self):
+        """Regression: the gallery's search ignored accents and this did not,
+        so "elisabeth" matched no artist."""
+        for plain, accented in (("naive", "Naïve"), ("art deco", "Art Déco")):
+            self.assertEqual(filter_pool(tag_filter=plain),
+                             filter_pool(tag_filter=accented))
+        self.assertIn("naive_art", filter_pool(tag_filter="naive art"))
+        vigee = filter_artist_pool(tag_filter="elisabeth vigee")
+        self.assertEqual([ARTISTS[aid]["label"] for aid in vigee],
+                         ["Élisabeth Vigée Le Brun"])
+
     def test_impossible_filter_returns_empty(self):
         self.assertEqual(filter_pool(tag_filter="zzzznotathing"), [])
 
@@ -731,6 +756,42 @@ class RenderPromptTests(unittest.TestCase):
         chain["style"] = self.STYLE
         result = render_prompt(chain, PROSE_META, "a cat... at night")
         self.assertIn("A cat... at night", result)
+
+    def test_a_prompt_left_on_a_separator_closes_cleanly(self):
+        """Regression: "a cat," rendered as "A cat,. Rendered as ..."."""
+        chain = parse_chain("")
+        chain["style"] = self.STYLE
+        prepend = dict(PROSE_META, placement="prepend")
+        tags = dict(TAG_META, placement="append")
+        for subject, sentence, item in (
+            ("a cat,", "cat.", "a cat"),
+            ("a cat, ", "cat.", "a cat"),
+            ("a cat;", "cat.", "a cat"),
+            ("a cat:", "cat.", "a cat"),
+            ("a cat.", "cat.", "a cat"),
+            ("a cat...", "cat...", "a cat..."),
+            ("a cat…", "cat…", "a cat…"),
+            ("a cat!", "cat!", "a cat!"),
+            ("a cat。", "cat。", "a cat。"),
+            ('a sign: "cat."', 'sign: "cat."', 'a sign: "cat."'),
+            ("(a cat:1.2)", "cat:1.2).", "(a cat:1.2)"),
+        ):
+            with self.subTest(subject):
+                result = render_prompt(chain, PROSE_META, subject)
+                self.assertIn(f"{sentence} Rendered as a test", result)
+                self.assertTrue(
+                    render_prompt(chain, prepend, subject).endswith(sentence))
+                self.assertEqual(render_prompt(chain, tags, subject),
+                                 f"{item}, test style, tag words")
+
+    def test_the_word_i_keeps_its_capital_when_framed(self):
+        chain = parse_chain("")
+        chain["style"] = self.STYLE
+        prepend = dict(PROSE_META, placement="prepend")
+        for subject in ("I am a cat", "I'm a cat"):
+            self.assertIn(f"shows {subject}.", render_prompt(chain, prepend, subject))
+        self.assertIn("shows in a garden.",
+                      render_prompt(chain, prepend, "In a garden"))
 
     def test_an_acronym_keeps_its_capitals_when_framed(self):
         """Lowering the opening must not turn HDR into hDR."""
@@ -1281,6 +1342,29 @@ class BlendTests(unittest.TestCase):
                 self.assertEqual([x["label"] for x in out["artists"]], ["P"])
                 self.assertEqual([x["label"] for x in out["modifiers"]], ["M"])
 
+    def test_subtle_keeps_both_styles(self):
+        """Regression: subtle cut a blend at its first colon. For the 143
+        styles whose prose has none, that colon is the one introducing the
+        other style, so the leading style vanished from the prompt."""
+        follow = STYLES["risograph"]
+        for sid, lead in STYLES.items():
+            if sid == "risograph":
+                continue
+            with self.subTest(sid):
+                out = render_style_prose(blend_styles(lead, follow, 0.25), "subtle")
+                alone = render_style_prose(lead, "subtle").rstrip(".")
+                self.assertTrue(out.startswith(alone), out)
+                self.assertIn("the character of Risograph: translucent", out)
+
+    def test_subtle_survives_a_second_blend_and_the_wire(self):
+        inner = blend_styles(STYLES["dolly_zoom"], STYLES["risograph"], 0.25)
+        chain = parse_chain(dump_chain({
+            "style": blend_styles(inner, STYLES["cyanotype"], 0.25),
+        }))
+        out = render_style_prose(chain["style"], "subtle")
+        for phrase in ("dolly zoom", "translucent", "Prussian blue"):
+            self.assertIn(phrase, out)
+
     def test_ratio_changes_the_output_between_the_endpoints(self):
         """Regression: the ratio slider used to be inert, producing an
         identical string for every value in (0.01, 0.99)."""
@@ -1528,6 +1612,12 @@ class SheetStyleListTests(unittest.TestCase):
         _, _, labels, warnings = draw_sheet("a cat", 4, styles="Ukiyo-e")
         self.assertEqual(labels, ["Woodblock Print"])
         self.assertEqual(warnings, [])
+
+    def test_accents_are_optional(self):
+        """Regression: "Naive Art" was "no style named"."""
+        for name in ("Naive Art", "naïve art"):
+            _, _, labels, warnings = draw_sheet("a cat", 4, styles=name)
+            self.assertEqual((labels, warnings), (["Naïve Art"], []), name)
 
     def test_a_label_beats_someone_elses_alias(self):
         """12 aliases collide with a real label elsewhere in the pack.

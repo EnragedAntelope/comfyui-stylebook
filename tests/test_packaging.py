@@ -203,3 +203,15 @@ class PreCommitParityTests(unittest.TestCase):
         for step in steps:
             normalised = step.replace(" -v", "")
             self.assertIn(normalised, local, f"CI runs '{step}' but pre_commit_check does not")
+
+    def test_every_workflow_lints_with_the_same_ruff(self):
+        """Platforms runs the gate too. A pin bumped in one file only would
+        fail weekly on rules no pull request was held to."""
+        import re
+
+        pins = {
+            pin
+            for path in (ROOT / ".github" / "workflows").glob("*.yml")
+            for pin in re.findall(r"ruff==[\d.]+", path.read_text(encoding="utf-8"))
+        }
+        self.assertEqual(len(pins), 1, pins)

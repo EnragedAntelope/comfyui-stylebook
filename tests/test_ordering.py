@@ -10,8 +10,9 @@ import os
 import unittest
 
 # A maintainer's own user_styles.json must not reach these assertions: it
-# would add its own labels to the option lists checked below. Set before `data` is imported, since data/user_data.py reads it
-# once at merge time -- same reason scripts/generate_js_data.py does it.
+# would add its own labels to the option lists checked below. Set before
+# `data` is imported, since data/user_data.py reads it once at merge time --
+# same reason scripts/generate_js_data.py does it.
 os.environ.setdefault("STYLEBOOK_IGNORE_USER_STYLES", "1")
 
 from data.ordering import label_sort_key  # noqa: E402

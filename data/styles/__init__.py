@@ -36,6 +36,7 @@ STYLES.update(OBJECT_ARTIFACT_STYLES)
 STYLES.update(CRAFT_MATERIAL_STYLES)
 STYLES.update(COLLAGE_MIXED_STYLES)
 # Merge user styles (survives git pull).
+from ..ordering import fold  # noqa: E402
 from ..user_data import apply_user_styles  # noqa: E402
 apply_user_styles(STYLES)
 
@@ -101,14 +102,19 @@ for _sid, _rec in STYLES.items():
     _STYLES_BY_NAME[_sid.lower()] = _sid
     _STYLES_BY_NAME.setdefault(_rec.get("label", "").lower().strip(), _sid)
 
-#: Alias to the ids claiming it. A list rather than a single id because
+#: The same labels with accents folded away, for a name typed by hand.
+_STYLES_BY_FOLDED_LABEL: dict[str, str] = {}
+for _sid, _rec in STYLES.items():
+    _STYLES_BY_FOLDED_LABEL.setdefault(fold(_rec.get("label", "")).strip(), _sid)
+
+#: Folded alias to the ids claiming it. A list rather than a single id because
 #: aliases are not unique: "diorama" is claimed by both Tilt-Shift and
 #: Museum Diorama, and "overhead" by both Aerial and Overhead God's Eye.
 #: Guessing between them would be worse than saying so.
 _STYLES_BY_ALIAS: dict[str, list[str]] = {}
 for _sid, _rec in STYLES.items():
     for _alias in _rec.get("aliases", []):
-        _STYLES_BY_ALIAS.setdefault(_alias.lower().strip(), []).append(_sid)
+        _STYLES_BY_ALIAS.setdefault(fold(_alias).strip(), []).append(_sid)
 
 
 def get_style(name_or_id: str) -> dict | None:
@@ -133,16 +139,20 @@ def resolve_style_name(name: str) -> tuple[dict | None, list[str]]:
     label somewhere else in the pack and 6 are claimed by two styles:
 
     1. An exact id or label wins outright. "Deep Focus" is both a label
-       and somebody else's alias, and the label is what you meant.
+       and somebody else's alias, and the label is what you meant. Accents
+       are optional, as they are in the gallery's search: "Naive Art" is
+       Naïve Art.
     2. An alias claimed by exactly one style resolves to it.
     3. An alias claimed by several resolves to nothing, and the
        candidates come back so the caller can name them. Picking one
        would be a coin flip presented as an answer.
     """
-    key = name.lower().strip()
-    record = get_style(key)
+    record = get_style(name)
     if record is not None:
         return record, []
+    key = fold(name).strip()
+    if key in _STYLES_BY_FOLDED_LABEL:
+        return STYLES[_STYLES_BY_FOLDED_LABEL[key]], []
 
     ids = _STYLES_BY_ALIAS.get(key, [])
     if len(ids) == 1:
