@@ -7664,7 +7664,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Paolo Uccello",
         "category": "fine-art",
         "aliases": ["The Battle of San Romano", "The Hunt in the Forest"],
-        "descriptor": "toy-like battle and hunt scenes built on obsessive perspective grids, rounded rocking-horse steeds, broken lances as vanishing lines, pink and orange on dark green",
+        "descriptor": "stylised battle and hunt scenes in obsessive linear perspective, rounded stiff-legged horses, broken lances as vanishing lines, pink and orange on dark green",
     },
     "giovanni_bellini": {
         "label": "Giovanni Bellini",
@@ -7700,7 +7700,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Hubert Robert",
         "category": "fine-art",
         "aliases": ["architectural capriccio", "painter of ruins"],
-        "descriptor": "romantic overgrown ruins with colossal broken vaults, washerwomen dwarfed below, hazy golden light through collapsed arches, feathery warm-brown brushwork",
+        "descriptor": "romantic overgrown ruins with colossal broken vaults, tiny washerwomen below, hazy golden light through collapsed arches, feathery warm-brown brushwork",
     },
     "honore_daumier": {
         "label": "Honoré Daumier",
@@ -7766,7 +7766,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Gino Severini",
         "category": "fine-art",
         "aliases": ["Dynamic Hieroglyphic of the Bal Tabarin", "Futurist dancers"],
-        "descriptor": "faceted whirl of dancers and trains splintered into confetti-like wedges, dabs of pink, green and yellow, cabaret rhythm, scattered word fragments",
+        "descriptor": "faceted whirl of dancers and trains splintered into small bright wedges, dabs of pink, green and yellow, cabaret rhythm, scattered word fragments",
     },
     "giacomo_balla": {
         "label": "Giacomo Balla",
@@ -7802,7 +7802,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Jean Arp",
         "category": "fine-art",
         "aliases": ["Hans Arp", "biomorphic relief"],
-        "descriptor": "smooth biomorphic blobs like clouds and navels, painted wood relief or polished white plaster, flat black, white and grey, playful chance arrangement",
+        "descriptor": "smooth swelling biomorphic blobs, painted wood relief or polished white plaster, flat black, white and grey, playful chance arrangement",
     },
     "andre_masson": {
         "label": "André Masson",
@@ -7814,7 +7814,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Dr. Atl",
         "category": "fine-art",
         "aliases": ["Gerardo Murillo", "Paricutín volcano"],
-        "descriptor": "Mexican volcanoes under a curving bird's-eye horizon, erupting plumes and radiating ridges, waxy resinous strokes in burnt orange, cobalt and ash",
+        "descriptor": "Mexican volcanoes seen from the air under a curving horizon, erupting plumes and radiating ridges, waxy resinous strokes in burnt orange, cobalt and ash",
     },
     "arthur_streeton": {
         "label": "Arthur Streeton",
@@ -7868,7 +7868,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Edward Tingatinga",
         "category": "fine-art",
         "aliases": ["Edward Saidi Tingatinga", "Dar es Salaam enamel painting"],
-        "descriptor": "glossy bicycle-enamel animals on square board, boldly dotted and spotted bodies, flat bright ground, big round eyes, cheerful outline",
+        "descriptor": "glossy enamel-paint animals on square board, boldly dotted and spotted bodies, flat bright ground, big round eyes, cheerful outline",
     },
     "frederic_bruly_bouabre": {
         "label": "Frédéric Bruly Bouabré",
@@ -7904,7 +7904,7 @@ ARTISTS: dict[str, dict] = {
         "label": "V.S. Gaitonde",
         "category": "fine-art",
         "aliases": ["Indian abstraction", "non-objective painting"],
-        "descriptor": "translucent veils of a single colour laid by roller, submerged glyph-like marks hovering mid-canvas, glowing olive, ochre or sea grey, meditative depth",
+        "descriptor": "translucent layered veils of a single colour, submerged glyph-like marks hovering mid-canvas, glowing olive, ochre or sea grey, meditative depth",
     },
     "jangarh_singh_shyam": {
         "label": "Jangarh Singh Shyam",
@@ -7934,7 +7934,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Ohara Koson",
         "category": "fine-art",
         "aliases": ["kachō-e", "bird-and-flower prints"],
-        "descriptor": "delicate woodblock birds on a branch in snow or rain, softly graded blank ground, brush-like feather texture, restrained grey, white and one warm accent",
+        "descriptor": "delicate woodblock birds on a branch in snow or rain, softly graded blank ground, softly brushed feather texture, restrained grey, white and one warm accent",
     },
     "suzuki_harunobu": {
         "label": "Suzuki Harunobu",
@@ -7958,7 +7958,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Kazuo Shiraga",
         "category": "fine-art",
         "aliases": ["foot painting", "Gutai"],
-        "descriptor": "thick oil smeared in huge swinging arcs by the feet, crimson, black and ochre gouged into ridges, splatter at the edges, violent physical sweep",
+        "descriptor": "thick oil smeared in huge swinging arcs, crimson, black and ochre gouged into ridges, splatter at the edges, violent physical sweep",
     },
     "taro_okamoto": {
         "label": "Tarō Okamoto",
@@ -8036,7 +8036,7 @@ ARTISTS: dict[str, dict] = {
         "label": "William Klein",
         "category": "photography",
         "aliases": ["Life Is Good & Good for You in New York", "street photography"],
-        "descriptor": "grainy wide-angle street chaos, blurred faces thrust into the lens, tilted frame, blown highlights and inky blacks, brash crowded energy",
+        "descriptor": "grainy wide-angle street chaos, blurred faces thrust up close, tilted frame, blown highlights and inky blacks, brash crowded energy",
     },
     "gustave_le_gray": {
         "label": "Gustave Le Gray",
@@ -8102,7 +8102,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Shōji Ueda",
         "category": "photography",
         "aliases": ["Tottori sand dunes", "Ueda-chō"],
-        "descriptor": "family and objects spaced like chess pieces on bare sand dunes, low horizon, blank sky, deadpan surreal black and white, crisp small shadows",
+        "descriptor": "family and objects spaced far apart on bare sand dunes, low horizon, blank sky, deadpan surreal black and white, crisp small shadows",
     },
     "ken_domon": {
         "label": "Ken Domon",
@@ -8198,7 +8198,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Toshio Shibata",
         "category": "photography",
         "aliases": ["concrete dams", "Japanese infrastructure landscape"],
-        "descriptor": "horizonless large-format views of concrete dams, spillways and netted slopes, structure filling the frame, water like smooth white fabric, engineered abstract pattern",
+        "descriptor": "horizonless large-format views of concrete dams, spillways and netted slopes, structure filling the frame, falling water blurred to smooth white, engineered abstract pattern",
     },
     "omar_victor_diop": {
         "label": "Omar Victor Diop",
@@ -8282,13 +8282,13 @@ ARTISTS: dict[str, dict] = {
         "label": "Josef von Sternberg",
         "category": "film",
         "aliases": ["Shanghai Express", "Marlene Dietrich"],
-        "descriptor": "star faces glowing under one high key light, smoke, veils, netting and feathers layered before the lens, shimmering silvery shadow, decadent clutter",
+        "descriptor": "star faces glowing under one high key light, smoke, veils, netting and feathers layered across the foreground, shimmering silvery shadow, decadent clutter",
     },
     "max_ophuls": {
         "label": "Max Ophüls",
         "category": "film",
         "aliases": ["The Earrings of Madame de...", "Letter from an Unknown Woman"],
-        "descriptor": "gliding waltz-like camera through curtained stairways and ballrooms, gilded mirrors, candle sparkle, foreground lattice, aching fin-de-siècle elegance",
+        "descriptor": "long gliding tracking shots through curtained stairways and ballrooms, gilded mirrors, candle sparkle, foreground lattice, aching fin-de-siècle elegance",
     },
     "jean_cocteau": {
         "label": "Jean Cocteau",
@@ -8306,7 +8306,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Werner Herzog",
         "category": "film",
         "aliases": ["Aguirre, the Wrath of God", "Fitzcarraldo"],
-        "descriptor": "dwarfed travellers in overwhelming jungle and mountain, handheld wide view, muted green-brown film, mist pouring down slopes, ecstatic desolation",
+        "descriptor": "tiny travellers in overwhelming jungle and mountain, handheld wide view, muted green-brown film, mist pouring down slopes, ecstatic desolation",
     },
     "alain_resnais": {
         "label": "Alain Resnais",
@@ -8354,13 +8354,13 @@ ARTISTS: dict[str, dict] = {
         "label": "Mikhail Kalatozov",
         "category": "film",
         "aliases": ["I Am Cuba", "The Cranes Are Flying"],
-        "descriptor": "extreme wide-angle infrared black and white, palms glowing white against dark sky, tilted low camera swooping through crowds, heroic lyricism",
+        "descriptor": "extreme wide-angle infrared black and white, palms glowing white against dark sky, tilted low viewpoints swooping through crowds, heroic lyricism",
     },
     "frantisek_vlacil": {
         "label": "František Vláčil",
         "category": "film",
         "aliases": ["Marketa Lazarová", "Valley of the Bees"],
-        "descriptor": "medieval snowfields and wolves in stark widescreen black and white, roaming off-kilter camera, figures glimpsed through reeds, pagan dreamlike severity",
+        "descriptor": "medieval snowfields and wolves in stark widescreen black and white, roaming off-kilter framing, figures glimpsed through reeds, pagan dreamlike severity",
     },
     "vera_chytilova": {
         "label": "Věra Chytilová",
@@ -8402,7 +8402,7 @@ ARTISTS: dict[str, dict] = {
         "label": "John Carpenter",
         "category": "film",
         "aliases": ["Halloween", "The Thing"],
-        "descriptor": "anamorphic widescreen dread, quiet suburban streets, blue night light and horizontal flare, gliding camera, a figure half-hidden at the frame edge",
+        "descriptor": "anamorphic widescreen dread, quiet suburban streets, blue night light and horizontal flare, slow gliding viewpoint, a figure half-hidden at the frame edge",
     },
     "jean_pierre_jeunet": {
         "label": "Jean-Pierre Jeunet",
@@ -8624,7 +8624,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Yves Chaland",
         "category": "comics",
         "aliases": ["Atom Style", "Freddy Lombard"],
-        "descriptor": "retro 1950s Atom-style clear line, swelling brush contour, sleek cars and modernist furniture, flat warm print colour, ironic adventure-album polish",
+        "descriptor": "retro 1950s clear-line cartooning, swelling brush contour, sleek cars and modernist furniture, flat warm print colour, ironic adventure-album polish",
     },
     "joost_swarte": {
         "label": "Joost Swarte",
@@ -8684,7 +8684,7 @@ ARTISTS: dict[str, dict] = {
         "label": "Tim Sale",
         "category": "comics",
         "aliases": ["Batman: The Long Halloween", "Spider-Man: Blue"],
-        "descriptor": "huge black shadow masses with slivers of light, bulky exaggerated silhouettes, venetian-blind noir, ink-wash texture, sparse dramatic splash pages",
+        "descriptor": "huge black shadow masses with slivers of light, bulky exaggerated silhouettes, slatted noir light, ink-wash texture, sparse dramatic splash pages",
     },
     "sam_kieth": {
         "label": "Sam Kieth",

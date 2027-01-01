@@ -113,6 +113,25 @@ class DataLayerTests(unittest.TestCase):
         self.assertTrue(checks)
         self.assertEqual(checks - called, set())
 
+        # A check that covers several collections is called once for each, so
+        # losing one call leaves its name in place.
+        covered = {
+            (node.func.id, arg.id) for node in ast.walk(functions["validate"])
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            for arg in node.args if isinstance(arg, ast.Name)
+        }
+        everything = ("STYLES", "ARTISTS", "MODIFIERS")
+        for check, collections in {
+            "_check_duplicate_labels": everything,
+            "_check_encoding": everything,
+            "_check_negation": everything,
+            "_check_scene_content": ("STYLES", "MODIFIERS"),
+            "_check_entity_content": ("STYLES", "MODIFIERS"),
+        }.items():
+            for collection in collections:
+                with self.subTest(check=check, collection=collection):
+                    self.assertIn((check, collection), covered)
+
 
 class NegationGuardTests(unittest.TestCase):
     """The data validator must reject negation in both directions.

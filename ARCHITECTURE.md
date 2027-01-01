@@ -1306,8 +1306,9 @@ four admits "Ross", "Wood", "Lee" and "Ray", each of which collides with
 a style word ("Wood Engraving", "Ray Traced Render") while naming nobody.
 Parenthetical qualifiers are stripped from artist labels first, or
 "Moebius (Comics)" would flag every style with "Comics" in its name.
-The few coincidences it still reports ("still life" and Clyfford Still,
-the photo booth and Franklin Booth) are listed in `_NAMESAKE_EXEMPT`.
+The coincidences it still reports, such as "still life" and Clyfford
+Still or the photo booth and Franklin Booth, are the ones in
+`_NAMESAKE_EXEMPT`.
 
 The hole that remains, stated plainly: an adjectival label — "Sirkian
 Melodrama", "Hitchcockian" — shares no whole word with "Douglas Sirk" or
